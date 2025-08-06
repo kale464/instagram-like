@@ -1,15 +1,20 @@
-import { createApp } from 'vue'
+import { createApp, ref } from 'vue'
 import App from './App.vue'
 import { createRouter, createWebHistory } from 'vue-router'
-import Login from './login/login.vue'
-import Logout from './login/logout.vue'
-import CreateAccount from './login/create_account.vue'
+import Login from './auth/login.vue'
+import Logout from './auth/logout.vue'
+import CreateAccount from './auth/create_account.vue'
+import Social from './social.vue'
+
+const loggedIn = ref(false)
 
 const routes = [
     { path: '/', redirect: '/login' },
     { path: '/login', component: Login },
     { path: '/logout', component: Logout },
     { path: '/create-account', component: CreateAccount },
+    { path: '/social', component: Social, meta: { requiresAuth: true } },
+    { path: '/:pathMatch(.*)*', redirect: '/social' }
 ]
 
 const router = createRouter({
@@ -17,4 +22,15 @@ const router = createRouter({
     routes,
 })
 
-createApp(App).use(router).mount('#app')
+router.beforeEach((to, from, next) => {
+    if (to.meta.requiresAuth && !loggedIn.value) {
+        next('/login')
+    } else {
+        next()
+    }
+})
+
+const app = createApp(App)
+app.provide('loggedIn', loggedIn)
+app.use(router)
+app.mount('#app')
