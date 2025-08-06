@@ -3,7 +3,7 @@ FROM node:20
 WORKDIR /app
 
 COPY package*.json ./
-RUN rm -rf node_modules package-lock.json && npm install && npm rebuild rollup
+RUN npm ci  # Use ci for clean install
 
 COPY . .
 

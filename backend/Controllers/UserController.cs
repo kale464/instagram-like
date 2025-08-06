@@ -1,7 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace backend.Controllers
 {
@@ -34,8 +31,9 @@ namespace backend.Controllers
         {
             var user = _users.FirstOrDefault(u => u.Id == id);
             if (user == null)
+            {
                 return NotFound();
-
+            }
             return Ok(user);
         }
 
@@ -52,12 +50,12 @@ namespace backend.Controllers
         {
             var existingUser = _users.FirstOrDefault(u => u.Id == id);
             if (existingUser == null)
+            {
                 return NotFound();
-
+            }
             existingUser.Username = updatedUser.Username;
             existingUser.Email = updatedUser.Email;
             existingUser.Password = updatedUser.Password;
-
             return NoContent();
         }
 
@@ -66,8 +64,9 @@ namespace backend.Controllers
         {
             var user = _users.FirstOrDefault(u => u.Id == id);
             if (user == null)
+            {
                 return NotFound();
-
+            }
             _users.Remove(user);
             return NoContent();
         }

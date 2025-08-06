@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+    import { inject } from 'vue'
+    import { useRouter } from 'vue-router'
 
-const loggedIn = ref(false)
-const router = useRouter()
+    const loggedIn = inject('loggedIn') as any
+    const router = useRouter()
 
-function handleLogin() {
-    loggedIn.value = true
-    router.push('/logout')
-}
+    function handleLogin() {
+        loggedIn.value = true
+        router.push('/social')
+    }
 
-function handleLogout() {
-    loggedIn.value = false
-    router.push('/login')
-}
+    function handleLogout() {
+        loggedIn.value = false
+        router.push('/login')
+    }
 </script>
 
 <template>
@@ -22,7 +22,7 @@ function handleLogout() {
         <router-link v-if="!loggedIn" to="/create-account">Create Account</router-link>
         <router-link v-if="loggedIn" to="/logout">Logout</router-link>
     </nav>
-    <router-view v-slot="{ Component }" :loggedIn="loggedIn" :onLogin="handleLogin" :onLogout="handleLogout">
+    <router-view v-slot="{ Component }" :onLogin="handleLogin" :onLogout="handleLogout">
         <component :is="Component" :onLogin="handleLogin" :onLogout="handleLogout" />
     </router-view>
 </template>
