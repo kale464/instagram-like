@@ -48,17 +48,13 @@
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({
-                    username: username,
-                    email: email,
-                    password: password,
-                }),
+                body: JSON.stringify({ username, email, password }),
             })
 
-            if (!response.ok) {
-                throw new Error('Failed to create user')
-            }
+            if (!response.ok) throw new Error('Failed to create user')
 
+            const createdUser = await response.json()
+            localStorage.setItem('user', JSON.stringify(createdUser))
             existingAccount.value = false
             props.onLogin()
         } catch (err) {
@@ -83,13 +79,17 @@
 </script>
 
 <template>
-    <form @submit="submit">
+    <form class="login" @submit="submit">
         <input type="text" placeholder="Username" v-model="username" />
         <input type="email" placeholder="Email" v-model="email" />
         <input type="password" placeholder="Password" v-model="password" />
         <button type="submit">Create Account</button>
+        <div v-if="existingAccount" class="error">
+            <p>{{ message }}</p>
+        </div>
     </form>
-    <div v-if="existingAccount" class="error">
-        <p>{{ message }}</p>
-    </div>
 </template>
+
+<style>
+    @import '../style/login.css';
+</style>

@@ -22,6 +22,7 @@
 
         if (matchedUser) {
             wrongCredentials.value = false
+            localStorage.setItem('user', JSON.stringify(matchedUser))
             props.onLogin()
         } else {
             wrongCredentials.value = true
@@ -43,10 +44,14 @@
 </script>
 
 <template>
-    <form @submit="submit">
+    <form class="login" @submit="submit">
         <input type="email" placeholder="Email" v-model="email" />
         <input type="password" placeholder="Password" v-model="password" />
         <button type="submit">Login</button>
         <div v-if="wrongCredentials" class="error">Wrong email or password</div>
     </form>
 </template>
+
+<style>
+    @import '../style/login.css';
+</style>
