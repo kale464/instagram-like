@@ -1,5 +1,6 @@
 <script setup lang="ts">
     const props = defineProps<{ onLogout: () => void }>()
+    localStorage.removeItem('user')
     props.onLogout()
 </script>
 
