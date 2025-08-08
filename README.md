@@ -1,110 +1,131 @@
-# Instagram-like
+# Instagram-like Application
 
-A simple Instagram-like application featuring authentication, posts, comments, and basic social interactions. Built with a .NET backend, Vue.js frontend, and Docker deployment.
+A modern **Instagram-inspired** full-stack application with authentication, posts, comments, and basic social interactions.  
+Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a real SQL Server database.
 
 ---
 
 ## Table of Contents
-- [Instagram-like](#instagram-like)
+- [Instagram-like Application](#instagram-like-application)
   - [Table of Contents](#table-of-contents)
-  - [Tools Used](#tools-used)
-    - [Deployment](#deployment)
-    - [Backend](#backend)
-    - [Frontend](#frontend)
-  - [Functionalities](#functionalities)
-    - [Deployment](#deployment-1)
-    - [Backend](#backend-1)
-    - [Frontend](#frontend-1)
+  - [Tools \& Stack](#tools--stack)
+    - [**Deployment**](#deployment)
+    - [**Backend**](#backend)
+    - [**Frontend**](#frontend)
+    - [**Database**](#database)
+  - [Features](#features)
+    - [**Deployment**](#deployment-1)
+    - [**Backend**](#backend-1)
+    - [**Frontend**](#frontend-1)
   - [How It Works](#how-it-works)
-    - [Deployment](#deployment-2)
-    - [Backend](#backend-2)
-    - [Frontend](#frontend-2)
+    - [**Deployment**](#deployment-2)
+    - [**Backend**](#backend-2)
+    - [**Frontend**](#frontend-2)
   - [Getting Started](#getting-started)
-    - [Prerequisites](#prerequisites)
-    - [Installation](#installation)
+    - [**Prerequisites**](#prerequisites)
+    - [**Installation**](#installation)
 
 ---
 
-## Tools Used
+## Tools & Stack
 
-### Deployment
-- **Docker Desktop** v4.43.2
+### **Deployment**
+- **Docker Desktop** `v4.43.2`
+- **docker-compose** for multi-container orchestration
+- **Dockerfile** one for the backend and one for the frontend to build them correctly
 
-### Backend
-- **.NET** 8.0.19
-- **Swagger UI** v5.27.1
-- **JetBrains Rider** 2025.1.4
+### **Backend**
+- **.NET** `8.0.19`
+- **Swagger UI** `v5.27.1` (auto API documentation)
+- **JetBrains Rider** `2025.1.4` (development IDE)
 
-### Frontend
-- **Node.js** v20.19.4
-- **Vue.js** v3.5.18
-- **TypeScript** v5.9.2
-- **CSS3** (no framework)
-- **Visual Studio Code** v1.102
+### **Frontend**
+- **Node.js** `v20.19.4`
+- **Vue.js** `v3.5.18`
+- **TypeScript** `v5.9.2`
+- **CSS3** (pure, no frameworks)
+- **Visual Studio Code** `v1.102`
+
+### **Database**
+- **Microsoft SQL Server 2019 (MSSQL)** — Official Docker image: `mcr.microsoft.com/mssql/server:2019-latest`
+- Default SQL Server container runs on port **1433**
+- Entity Framework Core (`Microsoft.EntityFrameworkCore.SqlServer`) handles migrations & schema creation
+- On first container build, the database is automatically created & seeded via `dotnet ef database update`
+- **Default credentials** (change in `.env` or `docker-compose.yml`):
+  - `SA_PASSWORD=YourStrong@Passw0rd`
+  - `DB_NAME=InstagramLikeDB`
 
 ---
 
-## Functionalities
+## Features
 
-### Deployment
-- Containers are named `frontend` and `backend` by default.
-- The frontend runs on **port 5173** and the backend on **port 5000**.
-- Ports can be changed in `docker-compose.yml` at the root of the project.
+### **Deployment**
+- Frontend container → port **5173**
+- Backend container → port **5000**
+- Database container → port **1433**
+- All networking handled via Docker internal bridge  
+  (no need to expose DB to the internet unless required)
 
-### Backend
+### **Backend**
 - **Users**
-  - CRUD operations: `id`, `username`, `email`, `password`
+  - Create / Read / Update / Delete
+  - Fields: `id`, `username`, `email`, `password`
 - **Posts**
-  - CRUD operations: `id`, `date`, `description`, `imageUrls`, `userId`
+  - Create / Read / Update / Delete
+  - Fields: `id`, `date`, `description`, `imageUrls[]`, `userId`
 - **Comments**
-  - CRUD operations: `id`, `content`, `userId`, `postId`
-- Integrated **Swagger UI** for API exploration.  
-  Example: if the backend runs on port `5000`, visit `http://localhost:5000/swagger` to view available endpoints.
+  - Create / Read / Update / Delete
+  - Fields: `id`, `content`, `userId`, `postId`
+- Interactive API docs via Swagger at  
+  **`http://localhost:5000/swagger`**
 
-### Frontend
+### **Frontend**
 - **Authentication**
-  - Login with an existing account
-  - Create a new account
-  - Password reset using a temporary code (code displayed in console for demo purposes)
-  - Clear error and success messages
+  - Login & register new accounts
+  - Password reset (temporary code shown in console for demo)
 - **Social Features**
-  - Create, update, and delete your own posts
-  - Comment on posts, edit, and delete your own comments
-  - Delete your account
-  - User-friendly error and success feedback
+  - Create / edit / delete posts
+  - Comment on posts, edit / delete own comments
+  - Delete account
+- **UX Enhancements**
+  - Instant error & success feedback
+  - Fully responsive design
 
 ---
 
 ## How It Works
 
-### Deployment
-- The app uses Docker to containerize both backend and frontend services.
-- `docker-compose.yml` orchestrates the build and network configuration.
-- After running `docker-compose up --build`, both services are accessible via their respective ports.
+### **Deployment**
+- **`docker-compose.yml`** spins up:
+  1. Backend (.NET API)
+  2. Frontend (Vue app)
+  3. SQL Server 2022 database
+- **Migrations** run automatically so the DB is ready on first boot
 
-### Backend
-- Built with .NET Web API to handle RESTful requests.
-- Swagger provides interactive API documentation.
-- Data is stored in a database (specify here: e.g., PostgreSQL, SQL Server, or in-memory DB if applicable).
-- Authentication and authorization are handled through backend logic (session or JWT — specify here).
+### **Backend**
+- RESTful API built in **ASP.NET Core**
+- Uses **Entity Framework Core** for ORM
+- **MSSQL** stores all persistent data
+- Clean separation of models: `User`, `Post`, `Comment`
 
-### Frontend
-- Built with Vue 3 + TypeScript.
-- Communicates with backend API via HTTP requests (Axios or Fetch).
-- State management handled locally (or mention Vuex/Pinia if used).
-- Fully responsive design with pure CSS.
+### **Frontend**
+- Vue 3 + TypeScript SPA
+- Uses Fetch API for backend communication
+- Local state management (simple refs/computed)  
+  — no Vuex/Pinia required
+- CSS-based responsive design
 
 ---
 
 ## Getting Started
 
-### Prerequisites
+### **Prerequisites**
 - Docker Desktop installed
-- Node.js installed (if running frontend locally)
-- .NET SDK installed (if running backend locally)
+- Node.js (optional, for running frontend locally)
+- .NET SDK 8 (optional, for running backend locally)
 
-### Installation
-1. Clone the repository:
+### **Installation**
+1. **Clone the repository**
    ```bash
    git clone https://gitlab.com/KRighini/instagram-like.git
    cd instagram-like
