@@ -5,7 +5,6 @@
     const storedUser = localStorage.getItem('user')
     const currentUser = storedUser ? JSON.parse(storedUser) : null
     const currentUserId = currentUser?.id ?? null
-
     const route = useRoute()
     const loading = ref(false)
     const error = ref<Error | null>(null)
@@ -135,11 +134,9 @@
                     imageUrls: imageUrls,
                 }),
             })
-
             if (!response.ok) {
                 throw new Error('Failed to create post')
             }
-
         } catch (err) {
             error.value = err as Error
             message.value = 'Something went wrong while creating your post.'
@@ -152,14 +149,8 @@
         try {
             const response = await fetch('http://localhost:5000/comment', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    content,
-                    userId: currentUserId,
-                    postId,
-                }),
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content, userId: currentUserId, postId }),
             })
             if (!response.ok) throw new Error('Failed to create comment')
             commentInputs.value[postId] = ''
@@ -174,9 +165,7 @@
 
     async function deleteComment(commentId: number) {
         try {
-            const response = await fetch(`http://localhost:5000/comment/${commentId}`, {
-                method: 'DELETE',
-            })
+            const response = await fetch(`http://localhost:5000/comment/${commentId}`, { method: 'DELETE' })
             if (!response.ok) {
                 throw new Error('Failed to delete comment')
             }
@@ -193,13 +182,9 @@
         try {
             const relatedComments = comments.value.filter(comment => comment.postId === postId)
             for (const comment of relatedComments) {
-                await fetch(`http://localhost:5000/comment/${comment.id}`, {
-                    method: 'DELETE',
-                })
+                await fetch(`http://localhost:5000/comment/${comment.id}`, { method: 'DELETE' })
             }
-            const response = await fetch(`http://localhost:5000/post/${postId}`, {
-                method: 'DELETE',
-            })
+            const response = await fetch(`http://localhost:5000/post/${postId}`, { method: 'DELETE' })
             if (!response.ok) {
                 throw new Error('Failed to delete post')
             }
@@ -220,15 +205,8 @@
         try {
             const response = await fetch(`http://localhost:5000/post/${postToUpdate.value}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    date,
-                    description,
-                    userId: currentUserId,
-                    imageUrls,
-                }),
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date, description, userId: currentUserId, imageUrls })
             })
             if (!response.ok) throw new Error('Failed to update post')
             showUpdateModal.value = false
@@ -256,14 +234,8 @@
         if (!content.trim()) return
         fetch(`http://localhost:5000/comment/${commentId}`, {
             method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ 
-                content: content,
-                userId: currentUserId,
-                postId: postId,
-            }),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: content, userId: currentUserId, postId: postId }),
         })
         .then(response => {
             if (!response.ok) throw new Error('Failed to update comment')
@@ -281,7 +253,7 @@
     function handleUpdateComment(commentId: number, postId: number) {
         const updatedContent = updatedCommentInputs.value[commentId];
         if (updatedContent !== undefined && updatedContent.trim() !== "") {
-            updateComment(commentId, updatedContent.trim(), postId);
+            updateComment(commentId, updatedContent.trim(), postId)
         } else {
             updateSuccessMessage.value = ''
             updateErrorMessage.value = 'Comment cannot be empty.'
@@ -298,9 +270,9 @@
                     <input type="text" v-model="newPostDescription" placeholder="Description" required />
                     <div v-for="(url, index) in newPostImageUrls" :key="index" class="image-url-input">
                         <input v-model="newPostImageUrls[index]" placeholder="Image URL (optional)" />
-                        <button type="button" @click="newPostImageUrls.splice(index, 1)" v-if="newPostImageUrls.length > 1">Remove</button>
+                        <button class="remove-image" type="button" @click="newPostImageUrls.splice(index, 1)" v-if="newPostImageUrls.length > 1">Remove image</button>
                     </div>
-                    <button type="button" @click="newPostImageUrls.push('')">Add Another Image</button>
+                    <button class="add-image" type="button" @click="newPostImageUrls.push('')">Add image</button>
                     <div class="modal-actions">
                         <button class="update-btn" type="submit">Update</button>
                         <button class="cancel-update-btn" type="button" @click="showUpdateModal = false">Cancel</button>
@@ -308,7 +280,6 @@
                 </form>
             </div>
         </div>
-
         <div v-if="showDeleteModal" class="modal-overlay" @click.self="showDeleteModal = false">
             <div class="modal">
                 <h2>Are you sure you want to delete this post?</h2>
@@ -319,7 +290,6 @@
                 </div>
             </div>
         </div>
-        
         <button class="add-post-button" @click="showPostForm = true">+</button>
         <div v-if="showPostForm" class="modal-overlay" @click.self="showPostForm = false">
             <div class="modal">
@@ -328,9 +298,9 @@
                     <input type="text" v-model="newPostDescription" placeholder="Description" required />
                     <div v-for="(url, index) in newPostImageUrls" :key="index" class="image-url-input">
                         <input v-model="newPostImageUrls[index]" placeholder="Image URL (optional)" />
-                        <button type="button" @click="newPostImageUrls.splice(index, 1)" v-if="newPostImageUrls.length > 1">Remove</button>
+                        <button class="remove-image" type="button" @click="newPostImageUrls.splice(index, 1)" v-if="newPostImageUrls.length > 1">Remove image</button>
                     </div>
-                    <button type="button" @click="newPostImageUrls.push('')">Add Another Image</button>
+                    <button class="add-image" type="button" @click="newPostImageUrls.push('')">Add image</button>
                     <div class="modal-actions">
                         <button class="create-btn" type="submit">Create</button>
                         <button class="cancel-create-btn" type="button" @click="showPostForm = false">Cancel</button>
@@ -338,40 +308,30 @@
                 </form>
             </div>
         </div>
-
         <div v-if="loading" class="loading">Loading...</div>
         <div v-if="error" class="error">{{ error.message }}</div>
         <div v-if="posts.length && users.length && comments.length" class="content">
             <ul>
                 <li v-for="post in posts" :key="post.id" class="post-item">
                     <div class="post-header">
-                        <button v-if="post.userId === currentUserId" class="delete-post" @click="handleDeletePost(post.id)">
-                            Delete Post
-                        </button>
-                        <button v-if="post.userId === currentUserId" class="update-post" @click="handleUpdatePost(post.id)">
-                            Update Post
-                        </button>
+                        <button v-if="post.userId === currentUserId" class="delete-post" @click="handleDeletePost(post.id)">Delete Post</button>
+                        <button v-if="post.userId === currentUserId" class="update-post" @click="handleUpdatePost(post.id)">Update Post</button>
                     </div>
                     <div class="image-scroll" v-if="post.imageUrls.length > 0">
                         <img v-for="imageUrl in post.imageUrls" :key="imageUrl" :src="imageUrl" />
                     </div>
-                    <span class="post-description">
-                        <strong>{{ getUsername(post.userId) }}</strong>:
-                        {{ post.description }}
-                        <i>({{ post.date }})</i>
-                    </span>
+                    <span class="post-description"><strong>{{ getUsername(post.userId) }}</strong>:{{ post.description }}<i>({{ post.date }})</i></span>
                     <ul class="comments">
                         <li v-for="comment in commentsForPost(post.id)" :key="comment.id">
                             <span v-if="comment.userId !== currentUserId" class="comment-content">
-                                <strong>{{ getUsername(comment.userId) }}</strong>:
-                                {{ comment.content }}
+                                <strong>{{ getUsername(comment.userId) }}</strong>:{{ comment.content }}
                             </span>
                             <span v-if="comment.userId === currentUserId" class="comment-content">
-                              <strong>{{ getUsername(comment.userId) }}</strong>:
-                              <input v-model="updatedCommentInputs[comment.id]" :placeholder="comment.content" @keypress.enter="handleUpdateComment(comment.id, comment.postId)" class="update-comment" />
-                              <span class="success-message" v-if="comment.id === updatedCommentId">{{ updateSuccessMessage }}</span>
-                              <span class="error-message" v-if="comment.id === updatedCommentId">{{ updateErrorMessage }}</span>
-                              <button class="delete-comment" @click="deleteComment(comment.id)">Delete</button>
+                                <strong>{{ getUsername(comment.userId) }}</strong>:
+                                <input v-model="updatedCommentInputs[comment.id]" :placeholder="comment.content" @keypress.enter="handleUpdateComment(comment.id, comment.postId)" class="update-comment" />
+                                <span class="success-message" v-if="comment.id === updatedCommentId">{{ updateSuccessMessage }}</span>
+                                <span class="error-message" v-if="comment.id === updatedCommentId">{{ updateErrorMessage }}</span>
+                                <button class="delete-comment" @click="deleteComment(comment.id)">Delete</button>
                             </span>
                         </li>
                         <li>

@@ -15,11 +15,7 @@
 
     function submit(e: Event) {
         e.preventDefault()
-
-        const matchedUser = users.value.find(
-            user => user.email === email.value && user.password === password.value
-        )
-
+        const matchedUser = users.value.find(user => user.email === email.value && user.password === password.value)
         if (matchedUser) {
             wrongCredentials.value = false
             localStorage.setItem('user', JSON.stringify(matchedUser))

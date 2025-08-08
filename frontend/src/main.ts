@@ -5,6 +5,7 @@ import Login from './auth/login.vue'
 import Logout from './auth/logout.vue'
 import CreateAccount from './auth/create_account.vue'
 import Social from './social.vue'
+import ForgotPassword from './auth/forgot_password.vue'
 
 const loggedIn = ref(false)
 
@@ -13,6 +14,7 @@ const routes = [
     { path: '/login', component: Login },
     { path: '/logout', component: Logout },
     { path: '/create-account', component: CreateAccount },
+    { path: '/forgot-password', component: ForgotPassword },
     { path: '/social', component: Social, meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', redirect: '/social' }
 ]
