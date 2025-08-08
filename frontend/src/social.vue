@@ -270,7 +270,7 @@
                     <input type="text" v-model="newPostDescription" placeholder="Description" required />
                     <div v-for="(url, index) in newPostImageUrls" :key="index" class="image-url-input">
                         <input v-model="newPostImageUrls[index]" placeholder="Image URL (optional)" />
-                        <button class="remove-image" type="button" @click="newPostImageUrls.splice(index, 1)" v-if="newPostImageUrls.length > 1">Remove image</button>
+                        <button class="remove-image" type="button" @click="newPostImageUrls.splice(index, 1)" v-if="newPostImageUrls.length > 0">Remove image</button>
                     </div>
                     <button class="add-image" type="button" @click="newPostImageUrls.push('')">Add image</button>
                     <div class="modal-actions">
