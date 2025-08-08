@@ -1,7 +1,6 @@
 <script setup lang="ts">
     import { inject, ref, watch } from 'vue'
-    import { useRouter } from 'vue-router'
-    import { useRoute } from 'vue-router'
+    import { useRouter, useRoute } from 'vue-router'
     
     const loggedIn = inject('loggedIn') as any
     const currentUser = ref(JSON.parse(localStorage.getItem('user') || 'null'))

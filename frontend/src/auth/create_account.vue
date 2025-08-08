@@ -1,12 +1,13 @@
 <script setup lang="ts">
     import { ref, watch } from 'vue'
-    import { useRoute } from 'vue-router'
+    import { useRoute, useRouter } from 'vue-router'
 
+    const router = useRouter()
     const existingAccount = ref(false)
     const username = ref('')
     const email = ref('')
     const password = ref('')
-    const props = defineProps<{ onLogin: () => void }>()
+    const props = defineProps<{ onLogin: () => void; onLogout: () => void }>()
     const route = useRoute()
     const loading = ref(false)
     const error = ref<Error | null>(null)
@@ -35,7 +36,7 @@
         } else {
             existingAccount.value = false
             createUser(username.value, email.value, password.value)
-            props.onLogin()
+            router.push('/login')
         }
     }
 
