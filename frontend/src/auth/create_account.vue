@@ -20,11 +20,9 @@
         const matchedEmail = users.value.find(
             user => user.email === email.value
         )
-
         const matchedUsername = users.value.find(
             user => user.username === username.value
         )
-
         if (matchedEmail && matchedUsername) {
             existingAccount.value = true
             message.value = 'An account with this email and username already exists.'
@@ -45,14 +43,10 @@
         try {
             const response = await fetch('http://localhost:5000/user', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, email, password }),
             })
-
             if (!response.ok) throw new Error('Failed to create user')
-
             const createdUser = await response.json()
             localStorage.setItem('user', JSON.stringify(createdUser))
             existingAccount.value = false
