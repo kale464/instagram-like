@@ -1,7 +1,7 @@
 # Instagram-like Application
 
-A modern **Instagram-inspired** full-stack application with authentication, posts, comments, and basic social interactions.  
-Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a real SQL Server database.
+A modern **Instagram-inspired** full-stack application with authentication, posts, comments, password reset via email, and basic social interactions.  
+Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a real SQL Server database and **MailHog** for email testing.
 
 ---
 
@@ -13,6 +13,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
     - [**Backend**](#backend)
     - [**Frontend**](#frontend)
     - [**Database**](#database)
+    - [**MailHog**](#mailhog)
   - [Features](#features)
     - [**Deployment**](#deployment-1)
     - [**Backend**](#backend-1)
@@ -32,88 +33,91 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 ### **Deployment**
 - **Docker Desktop** `v4.43.2`
 - **docker-compose** for multi-container orchestration
-- **Dockerfile** one for the backend and one for the frontend to build them correctly
+- Separate **Dockerfile** for backend & frontend
 
 ### **Backend**
 - **.NET** `8.0.19`
-- **Swagger UI** `v5.27.1` (auto API documentation)
-- **JetBrains Rider** `2025.1.4` (development IDE)
+- **Swagger UI** `v5.27.1`
+- **JetBrains Rider** `2025.1.4`
 
 ### **Frontend**
 - **Node.js** `v20.19.4`
 - **Vue.js** `v3.5.18`
 - **TypeScript** `v5.9.2`
-- **CSS3** (pure, no frameworks)
+- **CSS3** (no frameworks)
 - **Visual Studio Code** `v1.102`
 
 ### **Database**
-- **Microsoft SQL Server 2019 (MSSQL)** — Official Docker image: `mcr.microsoft.com/mssql/server:2019-latest`
-- Default SQL Server container runs on port **1433**
-- Entity Framework Core (`Microsoft.EntityFrameworkCore.SqlServer`) handles migrations & schema creation
-- On first container build, the database is automatically created & seeded via `dotnet ef database update`
-- **Credentials** (change in `docker-compose.yml`):
+- **Microsoft SQL Server 2019 (MSSQL)** — Official Docker image:  
+  `mcr.microsoft.com/mssql/server:2019-latest`
+- Runs on **port 1433** inside Docker
+- **Entity Framework Core** handles migrations & schema creation
+- DB is created & seeded automatically on first boot
+- **Default credentials** (change in `docker-compose.yml`):
   - `SA_PASSWORD=Pwd4Database!`
   - `DB_NAME=InstagramLike`
+
+### **MailHog**
+- **MailHog** for email testing (no real emails sent)
+- SMTP server runs on **`mailhog:1025`**
+- Web UI available at **[http://localhost:8025](http://localhost:8025)**
+- Used for **password reset feature**:
+  - Backend sends password reset email to MailHog SMTP
+  - Check the MailHog web UI to read the reset code
 
 ---
 
 ## Features
 
 ### **Deployment**
-- Frontend container → port **5173**
-- Backend container → port **5000**
-- Database container → port **1433**
-- All networking handled via Docker internal bridge  
-  (no need to expose DB to the internet unless required)
+- **Frontend** → port **5173**
+- **Backend** → port **5000**
+- **Database** → port **1433**
+- **MailHog** → SMTP on `1025`, Web UI on `8025`
+- Internal networking via Docker bridge
 
 ### **Backend**
-- **Users**
-  - Create / Read / Update / Delete
-  - Fields: `id`, `username`, `email`, `password`
-- **Posts**
-  - Create / Read / Update / Delete
-  - Fields: `id`, `date`, `description`, `imageUrls[]`, `userId`
-- **Comments**
-  - Create / Read / Update / Delete
-  - Fields: `id`, `content`, `userId`, `postId`
-- Interactive API docs via Swagger at  
-  **`http://localhost:5000/swagger`**
+- **Users**: CRUD (`id`, `username`, `email`, `password`)
+- **Posts**: CRUD (`id`, `date`, `description`, `imageUrls[]`, `userId`)
+- **Comments**: CRUD (`id`, `content`, `userId`, `postId`)
+- **Password reset** via email (MailHog)
+- Swagger docs at [http://localhost:5000/swagger](http://localhost:5000/swagger)
 
 ### **Frontend**
-- **Authentication**
-  - Login & register new accounts
-  - Password reset
-- **Social Features**
-  - Create / edit / delete posts
-  - Comment on posts, edit / delete own comments
-  - Delete current account
-- **UX Enhancements**
-  - Instant error & success feedback
-  - Fully responsive design
+- **Authentication**:
+  - Login / register
+  - Password reset with code from MailHog
+- **Social**:
+  - Create, edit, delete posts
+  - Comment management
+  - Account deletion
+- **UX**:
+  - Responsive layout
+  - Instant feedback messages
 
 ---
 
 ## How It Works
 
 ### **Deployment**
-- **`docker-compose.yml`** spins up:
-  1. Backend (.NET API)
-  2. Frontend (Vue app)
-  3. SQL Server 2022 database
-- **Migrations** run automatically so the DB is ready on first boot (empty on first boot)
+- `docker-compose.yml` runs:
+  1. Backend API (.NET 8)
+  2. Frontend SPA (Vue 3)
+  3. SQL Server 2019
+  4. MailHog SMTP & Web UI
+- Migrations auto-apply so DB is ready on first start
 
 ### **Backend**
-- RESTful API built in **ASP.NET Core**
-- Uses **Entity Framework Core** for ORM
-- **MSSQL** stores all persistent data
-- Clean separation of models: `User`, `Post`, `Comment`
+- ASP.NET Core Web API
+- Entity Framework Core with MSSQL
+- Sends email through **MailHog** for testing
+- Separate models for `User`, `Post`, and `Comment`
 
 ### **Frontend**
 - Vue 3 + TypeScript SPA
-- Uses Fetch API for backend communication
-- Local state management (simple refs/computed)  
-  — no Vuex/Pinia required
-- CSS-based responsive design
+- Fetch API for requests
+- Simple local state (no Vuex/Pinia)
+- CSS-only responsive design
 
 ---
 
@@ -121,11 +125,11 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 
 ### **Prerequisites**
 - Docker Desktop installed
-- Node.js (optional, for running frontend locally)
-- .NET SDK 8 (optional, for running backend locally)
+- Node.js installed (optional for local frontend dev)
+- .NET SDK installed (optional for local backend dev)
 
 ### **Installation**
-1. **Clone the repository**
+1. Clone repo:
    ```bash
    git clone https://gitlab.com/KRighini/instagram-like.git
    cd instagram-like
