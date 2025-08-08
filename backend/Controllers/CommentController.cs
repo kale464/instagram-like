@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using backend.Data;
 
 namespace backend.Controllers
 {
@@ -6,30 +8,26 @@ namespace backend.Controllers
     [Route("[controller]")]
     public class CommentController : ControllerBase
     {
-        private static List<Comment> _comments = new List<Comment>
-        {
-            new Comment { Id = 1, UserId = 3, PostId = 1, Content = "C'est magnifique !" },
-            new Comment { Id = 2, UserId = 2, PostId = 2, Content = "Trop mignon !"},
-            new Comment { Id = 3, UserId = 1, PostId = 1, Content = "J'adore !"}
-        };
-        
+        private readonly AppDbContext _context;
         private readonly ILogger<CommentController> _logger;
 
-        public CommentController(ILogger<CommentController> logger)
+        public CommentController(AppDbContext context, ILogger<CommentController> logger)
         {
+            _context = context;
             _logger = logger;
         }
 
         [HttpGet(Name = "GetComments")]
-        public ActionResult<IEnumerable<Comment>> Get()
+        public async Task<ActionResult<IEnumerable<Comment>>> Get()
         {
-            return Ok(_comments);
+            var comments = await _context.Comments.ToListAsync();
+            return Ok(comments);
         }
 
         [HttpGet("{id}", Name = "GetCommentById")]
-        public ActionResult<Comment> GetById(int id)
+        public async Task<ActionResult<Comment>> GetById(int id)
         {
-            var comment = _comments.FirstOrDefault(c => c.Id == id);
+            var comment = await _context.Comments.FindAsync(id);
             if (comment == null)
             {
                 return NotFound();
@@ -38,36 +36,52 @@ namespace backend.Controllers
         }
 
         [HttpPost]
-        public ActionResult<Comment> Create(Comment newComment)
+        public async Task<ActionResult<Comment>> Create(Comment newComment)
         {
-            newComment.Id = _comments.Count > 0 ? _comments.Max(c => c.Id) + 1 : 1;
-            _comments.Add(newComment);
+            _context.Comments.Add(newComment);
+            await _context.SaveChangesAsync();
+
             return CreatedAtRoute("GetCommentById", new { id = newComment.Id }, newComment);
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update(int id, Comment comment)
+        public async Task<IActionResult> Update(int id, Comment comment)
         {
-            var existingComment = _comments.FirstOrDefault(c => c.Id == id);
-            if (existingComment == null)
+            if (id != comment.Id)
             {
-                return NotFound();
+                return BadRequest();
             }
-            existingComment.Content = comment.Content;
-            existingComment.PostId = comment.PostId;
-            existingComment.UserId = comment.UserId;
+
+            _context.Entry(comment).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!_context.Comments.Any(c => c.Id == id))
+                {
+                    return NotFound();
+                }
+                throw;
+            }
+
             return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var comment = _comments.FirstOrDefault(c => c.Id == id);
+            var comment = await _context.Comments.FindAsync(id);
             if (comment == null)
             {
                 return NotFound();
             }
-            _comments.Remove(comment);
+
+            _context.Comments.Remove(comment);
+            await _context.SaveChangesAsync();
+
             return NoContent();
         }
     }

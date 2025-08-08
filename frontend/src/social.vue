@@ -206,7 +206,7 @@
             const response = await fetch(`http://localhost:5000/post/${postToUpdate.value}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ date, description, userId: currentUserId, imageUrls })
+                body: JSON.stringify({ id: postToUpdate.value, date, description, userId: currentUserId, imageUrls })
             })
             if (!response.ok) throw new Error('Failed to update post')
             showUpdateModal.value = false
@@ -235,7 +235,7 @@
         fetch(`http://localhost:5000/comment/${commentId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ content: content, userId: currentUserId, postId: postId }),
+            body: JSON.stringify({ id: commentId, content: content, userId: currentUserId, postId: postId }),
         })
         .then(response => {
             if (!response.ok) throw new Error('Failed to update comment')
@@ -309,8 +309,9 @@
             </div>
         </div>
         <div v-if="loading" class="loading">Loading...</div>
+        <div v-if="!posts.length" class="loading">No posts yet !</div>
         <div v-if="error" class="error">{{ error.message }}</div>
-        <div v-if="posts.length && users.length && comments.length" class="content">
+        <div v-if="users.length" class="content">
             <ul>
                 <li v-for="post in posts" :key="post.id" class="post-item">
                     <div class="post-header">

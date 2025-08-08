@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using backend.Data;
 
 namespace backend.Controllers
 {
@@ -6,68 +8,51 @@ namespace backend.Controllers
     [Route("[controller]")]
     public class UserController : ControllerBase
     {
-        private static List<User> _users = new List<User>
-        {
-            new User { Id = 1, Username = "user1", Email = "user1@gmail.com", Password = "password1" },
-            new User { Id = 2, Username = "user2", Email = "user2@gmail.com", Password = "password2" },
-            new User { Id = 3, Username = "user3", Email = "user3@gmail.com", Password = "password3" },
-        };
+        private readonly AppDbContext _context;
 
-        private readonly ILogger<UserController> _logger;
-
-        public UserController(ILogger<UserController> logger)
+        public UserController(AppDbContext context)
         {
-            _logger = logger;
+            _context = context;
         }
 
-        [HttpGet(Name = "GetUsers")]
-        public ActionResult<IEnumerable<User>> Get()
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<User>>> Get()
         {
-            return Ok(_users);
+            return await _context.Users.ToListAsync();
         }
 
-        [HttpGet("{id}", Name = "GetUserById")]
-        public ActionResult<User> GetById(int id)
+        [HttpGet("{id}")]
+        public async Task<ActionResult<User>> GetById(int id)
         {
-            var user = _users.FirstOrDefault(u => u.Id == id);
-            if (user == null)
-            {
-                return NotFound();
-            }
-            return Ok(user);
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound();
+            return user;
         }
 
         [HttpPost]
-        public ActionResult<User> Create(User newUser)
+        public async Task<ActionResult<User>> Create(User newUser)
         {
-            newUser.Id = _users.Count > 0 ? _users.Max(u => u.Id) + 1 : 1;
-            _users.Add(newUser);
-            return CreatedAtRoute("GetUserById", new { id = newUser.Id }, newUser);
+            _context.Users.Add(newUser);
+            await _context.SaveChangesAsync();
+            return CreatedAtAction(nameof(GetById), new { id = newUser.Id }, newUser);
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update(int id, User updatedUser)
+        public async Task<IActionResult> Update(int id, User updatedUser)
         {
-            var existingUser = _users.FirstOrDefault(u => u.Id == id);
-            if (existingUser == null)
-            {
-                return NotFound();
-            }
-            existingUser.Username = updatedUser.Username;
-            existingUser.Email = updatedUser.Email;
-            existingUser.Password = updatedUser.Password;
+            if (id != updatedUser.Id) return BadRequest();
+            _context.Entry(updatedUser).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var user = _users.FirstOrDefault(u => u.Id == id);
-            if (user == null)
-            {
-                return NotFound();
-            }
-            _users.Remove(user);
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound();
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
             return NoContent();
         }
     }
