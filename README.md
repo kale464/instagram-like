@@ -51,9 +51,9 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - Default SQL Server container runs on port **1433**
 - Entity Framework Core (`Microsoft.EntityFrameworkCore.SqlServer`) handles migrations & schema creation
 - On first container build, the database is automatically created & seeded via `dotnet ef database update`
-- **Default credentials** (change in `.env` or `docker-compose.yml`):
-  - `SA_PASSWORD=YourStrong@Passw0rd`
-  - `DB_NAME=InstagramLikeDB`
+- **Credentials** (change in `docker-compose.yml`):
+  - `SA_PASSWORD=Pwd4Database!`
+  - `DB_NAME=InstagramLike`
 
 ---
 
@@ -86,7 +86,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - **Social Features**
   - Create / edit / delete posts
   - Comment on posts, edit / delete own comments
-  - Delete account
+  - Delete current account
 - **UX Enhancements**
   - Instant error & success feedback
   - Fully responsive design
@@ -100,7 +100,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
   1. Backend (.NET API)
   2. Frontend (Vue app)
   3. SQL Server 2022 database
-- **Migrations** run automatically so the DB is ready on first boot
+- **Migrations** run automatically so the DB is ready on first boot (empty on first boot)
 
 ### **Backend**
 - RESTful API built in **ASP.NET Core**
