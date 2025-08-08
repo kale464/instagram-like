@@ -82,7 +82,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 ### **Frontend**
 - **Authentication**
   - Login & register new accounts
-  - Password reset (temporary code shown in console for demo)
+  - Password reset
 - **Social Features**
   - Create / edit / delete posts
   - Comment on posts, edit / delete own comments

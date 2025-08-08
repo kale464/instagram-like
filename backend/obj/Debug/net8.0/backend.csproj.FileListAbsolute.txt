@@ -169,3 +169,8 @@ C:\Users\Kalea\Desktop\instagram-like\backend\bin\Debug\net8.0\runtimes\win\lib\
 C:\Users\Kalea\Desktop\instagram-like\backend\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
 C:\Users\Kalea\Desktop\instagram-like\backend\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Windows.Extensions.dll
 C:\Users\Kalea\Desktop\instagram-like\backend\obj\Debug\net8.0\backend.sourcelink.json
+C:\Users\Kalea\Desktop\instagram-like\backend\bin\Debug\net8.0\BouncyCastle.Cryptography.dll
+C:\Users\Kalea\Desktop\instagram-like\backend\bin\Debug\net8.0\MailKit.dll
+C:\Users\Kalea\Desktop\instagram-like\backend\bin\Debug\net8.0\MimeKit.dll
+C:\Users\Kalea\Desktop\instagram-like\backend\bin\Debug\net8.0\System.Security.Cryptography.Pkcs.dll
+C:\Users\Kalea\Desktop\instagram-like\backend\bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Security.Cryptography.Pkcs.dll

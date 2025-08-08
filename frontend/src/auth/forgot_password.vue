@@ -36,7 +36,11 @@
         const user = users.value.find(u => u.email === email.value)
         if (user) {
             sentCode.value = generateCode()
-            console.log('Mock Recovery Code:', sentCode.value)
+            await fetch('http://localhost:5000/recovery', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email.value, code: sentCode.value })
+            })
             step.value = 'code'
             error.value = ''
         } else {
