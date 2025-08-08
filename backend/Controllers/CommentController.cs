@@ -9,12 +9,10 @@ namespace backend.Controllers
     public class CommentController : ControllerBase
     {
         private readonly AppDbContext _context;
-        private readonly ILogger<CommentController> _logger;
 
-        public CommentController(AppDbContext context, ILogger<CommentController> logger)
+        public CommentController(AppDbContext context)
         {
             _context = context;
-            _logger = logger;
         }
 
         [HttpGet(Name = "GetComments")]

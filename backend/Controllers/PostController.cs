@@ -9,12 +9,10 @@ namespace backend.Controllers
     public class PostController : ControllerBase
     {
         private readonly AppDbContext _context;
-        private readonly ILogger<PostController> _logger;
 
-        public PostController(AppDbContext context, ILogger<PostController> logger)
+        public PostController(AppDbContext context)
         {
             _context = context;
-            _logger = logger;
         }
 
         [HttpGet(Name = "GetPosts")]
