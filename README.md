@@ -39,6 +39,8 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - **.NET** `8.0.19`
 - **Swagger UI** `v5.27.1`
 - **JetBrains Rider** `2025.1.4`
+- **Automated tests** on `PostController.cs` —  
+  *If these tests fail, the Docker build will stop and the project will **not** deploy.*
 
 ### **Frontend**
 - **Node.js** `v20.19.4`
@@ -82,6 +84,9 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - **Comments**: CRUD (`id`, `content`, `userId`, `postId`)
 - **Password reset** via email (MailHog)
 - Swagger docs at [http://localhost:5000/swagger](http://localhost:5000/swagger)
+- **Automated Tests**:
+  - Unit tests for `PostController.cs`
+  - If any test fails, the Docker build is aborted and deployment stops
 
 ### **Frontend**
 - **Authentication**:
@@ -106,6 +111,8 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
   3. SQL Server 2019
   4. MailHog SMTP & Web UI
 - Migrations auto-apply so DB is ready on first start
+- Automated tests are run **before** the backend publishes —  
+  if they fail, the build stops.
 
 ### **Backend**
 - ASP.NET Core Web API
