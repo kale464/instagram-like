@@ -59,6 +59,7 @@ namespace backend.Controllers
             existingPost.Description = updatedPost.Description;
             existingPost.Date = updatedPost.Date;
             existingPost.UserId = updatedPost.UserId;
+            existingPost.ImageUrls = updatedPost.ImageUrls;
 
             try
             {

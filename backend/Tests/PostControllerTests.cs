@@ -76,7 +76,8 @@ namespace backend.Tests
             {
                 Date = DateOnly.FromDateTime(DateTime.Now),
                 Description = "c",
-                UserId = 3
+                UserId = 3,
+                ImageUrls = [""]
             };
             
             var result = await controller.Create(newPost);
@@ -98,7 +99,8 @@ namespace backend.Tests
                 Id = 1,
                 Date = DateOnly.FromDateTime(DateTime.Now),
                 Description = "d",
-                UserId = 1
+                UserId = 1,
+                ImageUrls = [""]
             };
 
             var result = await controller.Update(1, updatedPost);
@@ -120,7 +122,8 @@ namespace backend.Tests
                 Id = 999,
                 Date = DateOnly.FromDateTime(DateTime.Now),
                 Description = "e",
-                UserId = 1
+                UserId = 1,
+                ImageUrls = [""]
             };
 
             var result = await controller.Update(999, updatedPost);
@@ -139,7 +142,8 @@ namespace backend.Tests
                 Id = 1,
                 Date = DateOnly.FromDateTime(DateTime.Now),
                 Description = "f",
-                UserId = 1
+                UserId = 1,
+                ImageUrls = [""]
             };
 
             var result = await controller.Update(2, updatedPost);
