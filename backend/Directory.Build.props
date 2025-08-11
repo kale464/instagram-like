@@ -1,0 +1,9 @@
+<Project>
+    <PropertyGroup>
+        <BaseOutputPath Condition="'$(MSBuildProjectName)' == 'backend'">bin\backend\</BaseOutputPath>
+        <BaseIntermediateOutputPath Condition="'$(MSBuildProjectName)' == 'backend'">obj\backend\</BaseIntermediateOutputPath>
+
+        <BaseOutputPath Condition="'$(MSBuildProjectName)' == 'Tests'">bin\Tests\</BaseOutputPath>
+        <BaseIntermediateOutputPath Condition="'$(MSBuildProjectName)' == 'Tests'">obj\Tests\</BaseIntermediateOutputPath>
+    </PropertyGroup>
+</Project>
