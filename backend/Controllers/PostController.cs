@@ -43,14 +43,22 @@ namespace backend.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, Post post)
+        public async Task<IActionResult> Update(int id, Post updatedPost)
         {
-            if (id != post.Id)
+            if (id != updatedPost.Id)
             {
                 return BadRequest();
             }
 
-            _context.Entry(post).State = EntityState.Modified;
+            var existingPost = await _context.Posts.FindAsync(id);
+            if (existingPost == null)
+            {
+                return NotFound();
+            }
+
+            existingPost.Description = updatedPost.Description;
+            existingPost.Date = updatedPost.Date;
+            existingPost.UserId = updatedPost.UserId;
 
             try
             {
