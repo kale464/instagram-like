@@ -15,16 +15,13 @@ test:
 
 deploy:
   stage: deploy
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache openssh
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - eval $(ssh-agent -s)
-    - ssh-add ~/.ssh/id_rsa
-    - ssh-keyscan DESKTOP-S1VDR6E >> ~/.ssh/known_hosts
+  tags:
+    - local
   script:
-    - ssh kalea@DESKTOP-S1VDR6E "cd C:/Users/Kalea/Desktop/instagram-like && git pull && docker compose down && docker compose up -d --build"
+    - git config --global --add safe.directory 'C:/Users/Kalea/Desktop/instagram-like'
+    - cd "C:/Users/Kalea/Desktop/instagram-like"
+    - git pull
+    - docker compose down
+    - docker compose up -d --build
   only:
-    - main
+    - staging
