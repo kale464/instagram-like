@@ -20,6 +20,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
     - [**Frontend**](#frontend-1)
   - [How It Works](#how-it-works)
     - [**Deployment**](#deployment-2)
+    - [**Continuous Integration / Deployment**](#continuous-integration--deployment)
     - [**Backend**](#backend-2)
     - [**Frontend**](#frontend-2)
   - [Getting Started](#getting-started)
@@ -34,6 +35,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - **Docker Desktop** `v4.43.2`
 - **docker-compose** for multi-container orchestration
 - Separate **Dockerfile** for backend & frontend
+- **GitLab CI/CD** pipeline for automated testing and local deployment (see below)
 
 ### **Backend**
 - **.NET** `8.0.19`
@@ -113,6 +115,13 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - Migrations auto-apply so DB is ready on first start
 - Automated tests are run **before** the backend publishes —  
   if they fail, the build stops.
+
+### **Continuous Integration / Deployment**
+- **GitLab CI/CD** pipeline with two stages:
+  1. **Test** – Builds the backend Docker image and runs automated tests inside the container.  
+     If tests fail, the pipeline stops immediately.
+  2. **Deploy** – Uses a local GitLab runner (tag: `local`) to pull the latest code, rebuild all services, and restart the application stack using `docker compose`.
+- The local runner is configured to run on the same machine hosting Docker, enabling fast development feedback and instant local deployment.
 
 ### **Backend**
 - ASP.NET Core Web API
