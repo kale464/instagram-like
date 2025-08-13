@@ -22,6 +22,23 @@ deploy:
     - cd "C:/Users/Kalea/Desktop/instagram-like"
     - git pull
     - docker compose down
-    - docker compose up -d --build
+    - |
+      $testsPassed = $true
+      docker compose up -d --build
+      cd frontend
+      npm ci
+      npx cypress install
+      npx cypress run --spec "cypress/e2e/e2e_testing_instagram-like.cy.ts" --headed --browser chrome
+      if ($LASTEXITCODE -ne 0) {
+        Write-Host "Tests failed"
+        $testsPassed = $false
+      }
+      cd ..
+      if (-not $testsPassed) {
+        docker compose down
+        exit 1
+      } else {
+        Write-Host "Tests passed — keeping containers running"
+      }
   only:
     - staging
