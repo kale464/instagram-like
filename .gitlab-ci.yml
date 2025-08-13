@@ -12,6 +12,8 @@ test:
     DOCKER_DRIVER: overlay2
   script:
     - docker compose -f docker-compose.yml build backend
+  only:
+    - staging
 
 deploy:
   stage: deploy
