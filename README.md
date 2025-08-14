@@ -21,11 +21,9 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
   - [How It Works](#how-it-works)
     - [**Deployment**](#deployment-2)
     - [**Continuous Integration / Deployment**](#continuous-integration--deployment)
-    - [**Backend**](#backend-2)
-    - [**Frontend**](#frontend-2)
-  - [Getting Started](#getting-started)
-    - [**Prerequisites**](#prerequisites)
-    - [**Installation**](#installation)
+    - [**End-to-End Testing with Cypress**](#end-to-end-testing-with-cypress)
+      - [How E2E Tests Work](#how-e2e-tests-work)
+      - [Pipeline Integration](#pipeline-integration)
 
 ---
 
@@ -35,7 +33,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - **Docker Desktop** `v4.43.2`
 - **docker-compose** for multi-container orchestration
 - Separate **Dockerfile** for backend & frontend
-- **GitLab CI/CD** pipeline for automated testing and local deployment (see below)
+- **GitLab CI/CD** pipeline for automated testing and local deployment
 
 ### **Backend**
 - **.NET** `8.0.19`
@@ -123,29 +121,23 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
   2. **Deploy** – Uses a local GitLab runner (tag: `local`) to pull the latest code, rebuild all services, and restart the application stack using `docker compose`.
 - The local runner is configured to run on the same machine hosting Docker, enabling fast development feedback and instant local deployment.
 
-### **Backend**
-- ASP.NET Core Web API
-- Entity Framework Core with MSSQL
-- Sends email through **MailHog** for testing
-- Separate models for `User`, `Post`, and `Comment`
+### **End-to-End Testing with Cypress**
+This project uses **Cypress** to run automated browser-based E2E tests that verify the entire user flow — from account creation to post and comment management, and account deletion.
 
-### **Frontend**
-- Vue 3 + TypeScript SPA
-- Fetch API for requests
-- Simple local state (no Vuex/Pinia)
-- CSS-only responsive design
+#### How E2E Tests Work
+- Cypress opens a real browser and interacts with the frontend exactly as a user would.
+- The tests simulate:
+  1. User creation
+  2. Password reset via MailHog
+  3. Post creation, update, and deletion
+  4. Comment creation, update, and deletion
+  5. Account deletion
+- For password reset, Cypress fetches the recovery code directly from the **MailHog API**.
 
----
-
-## Getting Started
-
-### **Prerequisites**
-- Docker Desktop installed
-- Node.js installed (optional for local frontend dev)
-- .NET SDK installed (optional for local backend dev)
-
-### **Installation**
-1. Clone repo:
+#### Pipeline Integration
+In the GitLab pipeline, Cypress tests run **during the deploy stage** on the `staging` branch:
+1. Rebuilds all Docker services
+2. Installs Cypress dependencies in the frontend container
+3. Runs:
    ```bash
-   git clone https://gitlab.com/KRighini/instagram-like.git
-   cd instagram-like
+   npx cypress run --spec "cypress/e2e/e2e_testing_instagram-like.cy.ts" --headed --browser chrome
