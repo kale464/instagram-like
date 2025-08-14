@@ -11,6 +11,16 @@ describe('App testing', () => {
         cy.url().should('include', '/social')
     })
 
+    it('logs in and logs out', () => {
+        cy.visit('http://localhost:5173')
+        cy.get('input[placeholder="Email"]').type('testuser@gmail.com')
+        cy.get('input[placeholder="Password"]').type('Pa$$w0rd123')
+        cy.get('button[type="submit"]').click({ force: true })
+        cy.url().should('include', '/social')
+        cy.get('a[href="/logout"]').click()
+        cy.url().should('include', '/login')
+    })
+
     it('does not let you access social page without login', () => {
         cy.visit('http://localhost:5173/social')
         cy.url().should('include', '/login')
