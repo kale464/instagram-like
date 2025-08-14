@@ -2,7 +2,6 @@
 
 describe('App testing', () => {
     it('creates user', () => {
-        cy.wait(10000)
         cy.visit('http://localhost:5173')
         cy.contains('Create Account').click()
         cy.get('input[placeholder="Username"]').type('testuser')
