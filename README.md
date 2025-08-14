@@ -21,6 +21,11 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
   - [How It Works](#how-it-works)
     - [**Deployment**](#deployment-2)
     - [**Continuous Integration / Deployment**](#continuous-integration--deployment)
+    - [**Backend Testing**](#backend-testing)
+      - [PostController Tests](#postcontroller-tests)
+      - [CommentController Tests](#commentcontroller-tests)
+      - [UserController Tests](#usercontroller-tests)
+      - [RecoveryController Tests](#recoverycontroller-tests)
     - [**End-to-End Testing with Cypress**](#end-to-end-testing-with-cypress)
       - [How E2E Tests Work](#how-e2e-tests-work)
       - [Pipeline Integration](#pipeline-integration)
@@ -39,7 +44,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - **.NET** `8.0.19`
 - **Swagger UI** `v5.27.1`
 - **JetBrains Rider** `2025.1.4`
-- **Automated tests** on `PostController.cs` —  
+- **Automated Tests** on controllers (Post, Comment, User, Recovery) —  
   *If these tests fail, the Docker build will stop and the project will **not** deploy.*
 
 ### **Frontend**
@@ -85,8 +90,8 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - **Password reset** via email (MailHog)
 - Swagger docs at [http://localhost:5000/swagger](http://localhost:5000/swagger)
 - **Automated Tests**:
-  - Unit tests for `PostController.cs`
-  - If any test fails, the Docker build is aborted and deployment stops
+  - `PostController`, `CommentController`, `UserController`, `RecoveryController`
+  - Docker build stops if tests fail
 
 ### **Frontend**
 - **Authentication**:
@@ -119,7 +124,31 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
   1. **Test** – Builds the backend Docker image and runs automated tests inside the container.  
      If tests fail, the pipeline stops immediately.
   2. **Deploy** – Uses a local GitLab runner (tag: `local`) to pull the latest code, rebuild all services, and restart the application stack using `docker compose`.
-- The local runner is configured to run on the same machine hosting Docker, enabling fast development feedback and instant local deployment.
+
+### **Backend Testing**
+Automated backend tests ensure all controllers behave as expected.
+
+#### PostController Tests
+- CRUD operations for posts (not included here, but run in pipeline)
+- Stops deployment if any test fails
+
+#### CommentController Tests
+- `Get()` returns all comments
+- `GetById(id)` returns comment or `NotFound`
+- `Create(comment)` adds comment correctly
+- `Update(id, comment)` returns `NoContent`, `NotFound`, or `BadRequest`
+- `Delete(id)` removes comment or returns `NotFound`
+
+#### UserController Tests
+- `Get()` returns all users
+- `GetById(id)` returns user or `NotFound`
+- `Create(user)` adds a new user
+- `Update(id, user)` returns `NoContent`, `NotFound`, or `BadRequest`
+- `Delete(id)` removes user or returns `NotFound`
+
+#### RecoveryController Tests
+- `SendRecoveryCode(request)` returns `Ok` on valid input
+- Returns `BadRequest` when email or code is missing
 
 ### **End-to-End Testing with Cypress**
 This project uses **Cypress** to run automated browser-based E2E tests that verify the entire user flow — from account creation to post and comment management, and account deletion.
@@ -133,11 +162,16 @@ This project uses **Cypress** to run automated browser-based E2E tests that veri
   4. Comment creation, update, and deletion
   5. Account deletion
 - For password reset, Cypress fetches the recovery code directly from the **MailHog API**.
+- Additional tests verify:
+  - Cannot access `/social` page without login
+  - Login fails with invalid credentials
+  - Duplicate user/email creation fails
+  - Empty comment cannot be added or updated
 
 #### Pipeline Integration
 In the GitLab pipeline, Cypress tests run **during the deploy stage** on the `staging` branch:
-1. Rebuilds all Docker services
-2. Installs Cypress dependencies in the frontend container
-3. Runs:
+1. Rebuild all Docker services
+2. Install Cypress dependencies in the frontend container
+3. Run:
    ```bash
    npx cypress run --spec "cypress/e2e/e2e_testing_instagram-like.cy.ts" --headed --browser chrome
