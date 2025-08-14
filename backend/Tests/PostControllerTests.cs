@@ -56,7 +56,7 @@ namespace backend.Tests
         }
 
         [Fact]
-        public async Task GetById_ReturnsNotFound_WhenMissing()
+        public async Task GetById_ReturnsPostNotFound_WhenMissing()
         {
             var context = GetInMemoryDbContext();
             var controller = new PostController(context);
@@ -89,7 +89,7 @@ namespace backend.Tests
         }
         
         [Fact]
-        public async Task Update_ReturnsNoContent_WhenSuccessful()
+        public async Task UpdatePost_ReturnsNoContent_WhenSuccessful()
         {
             var context = GetInMemoryDbContext();
             var controller = new PostController(context);
@@ -132,7 +132,7 @@ namespace backend.Tests
         }
         
         [Fact]
-        public async Task Update_ReturnsBadRequest_WhenWrongData()
+        public async Task UpdatePost_ReturnsBadRequest_WhenWrongData()
         {
             var context = GetInMemoryDbContext();
             var controller = new PostController(context);
@@ -164,7 +164,7 @@ namespace backend.Tests
         }
 
         [Fact]
-        public async Task Delete_ReturnsNotFound_WhenMissing()
+        public async Task DeletePost_ReturnsNotFound_WhenMissing()
         {
             var context = GetInMemoryDbContext();
             var controller = new PostController(context);

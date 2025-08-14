@@ -18,15 +18,16 @@ namespace backend.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<User>>> Get()
         {
-            return await _context.Users.ToListAsync();
+            var users = await _context.Users.ToListAsync();
+            return Ok(users);
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id}", Name = "GetUserById")]
         public async Task<ActionResult<User>> GetById(int id)
         {
             var user = await _context.Users.FindAsync(id);
             if (user == null) return NotFound();
-            return user;
+            return Ok(user);
         }
 
         [HttpPost]
@@ -41,7 +42,14 @@ namespace backend.Controllers
         public async Task<IActionResult> Update(int id, User updatedUser)
         {
             if (id != updatedUser.Id) return BadRequest();
-            _context.Entry(updatedUser).State = EntityState.Modified;
+
+            var existingUser = await _context.Users.FindAsync(id);
+            if (existingUser == null) return NotFound();
+
+            existingUser.Username = updatedUser.Username;
+            existingUser.Email = updatedUser.Email;
+            existingUser.Password = updatedUser.Password;
+
             await _context.SaveChangesAsync();
             return NoContent();
         }
