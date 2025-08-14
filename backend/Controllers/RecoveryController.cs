@@ -15,28 +15,36 @@ namespace backend.Controllers
             {
                 return BadRequest(new { error = "Email and code are required." });
             }
+
             try
             {
-                var message = new MimeMessage();
-                message.From.Add(new MailboxAddress("No Reply", "no-reply@instagram-like.com"));
-                message.To.Add(new MailboxAddress("", request.Email));
-                message.Subject = "Your Password Recovery Code";
-                message.Body = new TextPart("plain")
-                {
-                    Text = $"Your recovery code is: {request.Code}"
-                };
-                using (var client = new SmtpClient())
-                {
-                    client.Connect("mailhog", 1025, false);
-                    client.Send(message);
-                    client.Disconnect(true);
-                }
-                return Ok(new { success = true });
+                return SendEmail(request.Email, request.Code);
             }
             catch (Exception ex)
             {
                 return StatusCode(500, new { error = "Failed to send email", details = ex.Message });
             }
+        }
+
+        protected virtual IActionResult SendEmail(string email, string code)
+        {
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress("No Reply", "no-reply@instagram-like.com"));
+            message.To.Add(new MailboxAddress("", email));
+            message.Subject = "Your Password Recovery Code";
+            message.Body = new TextPart("plain")
+            {
+                Text = $"Your recovery code is: {code}"
+            };
+
+            using (var client = new SmtpClient())
+            {
+                client.Connect("mailhog", 1025, false);
+                client.Send(message);
+                client.Disconnect(true);
+            }
+
+            return Ok(new { success = true });
         }
     }
 }

@@ -26,10 +26,7 @@ namespace backend.Controllers
         public async Task<ActionResult<Comment>> GetById(int id)
         {
             var comment = await _context.Comments.FindAsync(id);
-            if (comment == null)
-            {
-                return NotFound();
-            }
+            if (comment == null) return NotFound();
             return Ok(comment);
         }
 
@@ -43,28 +40,18 @@ namespace backend.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, Comment comment)
+        public async Task<IActionResult> Update(int id, Comment updatedComment)
         {
-            if (id != comment.Id)
-            {
-                return BadRequest();
-            }
+            if (id != updatedComment.Id) return BadRequest();
 
-            _context.Entry(comment).State = EntityState.Modified;
+            var existingComment = await _context.Comments.FindAsync(id);
+            if (existingComment == null) return NotFound();
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!_context.Comments.Any(c => c.Id == id))
-                {
-                    return NotFound();
-                }
-                throw;
-            }
+            existingComment.Content = updatedComment.Content;
+            existingComment.PostId = updatedComment.PostId;
+            existingComment.UserId = updatedComment.UserId;
 
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 

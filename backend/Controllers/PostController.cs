@@ -26,10 +26,7 @@ namespace backend.Controllers
         public async Task<ActionResult<Post>> GetById(int id)
         {
             var post = await _context.Posts.FindAsync(id);
-            if (post == null)
-            {
-                return NotFound();
-            }
+            if (post == null) return NotFound();
             return Ok(post);
         }
 
@@ -45,35 +42,17 @@ namespace backend.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, Post updatedPost)
         {
-            if (id != updatedPost.Id)
-            {
-                return BadRequest();
-            }
+            if (id != updatedPost.Id) return BadRequest();
 
             var existingPost = await _context.Posts.FindAsync(id);
-            if (existingPost == null)
-            {
-                return NotFound();
-            }
+            if (existingPost == null) return NotFound();
 
             existingPost.Description = updatedPost.Description;
             existingPost.Date = updatedPost.Date;
             existingPost.UserId = updatedPost.UserId;
             existingPost.ImageUrls = updatedPost.ImageUrls;
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!_context.Posts.Any(p => p.Id == id))
-                {
-                    return NotFound();
-                }
-                throw;
-            }
-
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
