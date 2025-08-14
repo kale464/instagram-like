@@ -130,6 +130,19 @@ describe('App testing', () => {
         cy.get('div[class="post"]').first().should('contain', 'updated post')
     })
 
+    it('doesn\'t create comment if it\'s empty', () => {
+        cy.visit('http://localhost:5173')
+        cy.get('input[placeholder="Email"]').type('testuser@gmail.com')
+        cy.get('input[placeholder="Password"]').type('Pa$$w0rd1234')
+        cy.get('button[type="submit"]').click({ force: true })
+        cy.get('input[placeholder="Add a comment..."]').first().type('{enter}')
+        cy.reload()
+        cy.get('input[placeholder="Email"]').type('testuser@gmail.com')
+        cy.get('input[placeholder="Password"]').type('Pa$$w0rd1234')
+        cy.get('button[type="submit"]').click({ force: true })
+        cy.get('input.update-comment').should('not.exist')
+    })
+
     it('creates comment', () => {
         cy.visit('http://localhost:5173')
         cy.get('input[placeholder="Email"]').type('testuser@gmail.com')
@@ -145,6 +158,19 @@ describe('App testing', () => {
         cy.get('input[placeholder="Password"]').type('Pa$$w0rd1234')
         cy.get('button[type="submit"]').click({ force: true })
         cy.get('input[class="update-comment"]').first().type('{selectAll}{backspace}updated comment{enter}')
+        cy.get('input[class="update-comment"]').first().should('have.value', 'updated comment')
+    })
+
+    it('doesn\'t update comment with empty text', () => {
+        cy.visit('http://localhost:5173')
+        cy.get('input[placeholder="Email"]').type('testuser@gmail.com')
+        cy.get('input[placeholder="Password"]').type('Pa$$w0rd1234')
+        cy.get('button[type="submit"]').click({ force: true })
+        cy.get('input[class="update-comment"]').first().type('{selectAll}{backspace}{enter}')
+        cy.reload()
+        cy.get('input[placeholder="Email"]').type('testuser@gmail.com')
+        cy.get('input[placeholder="Password"]').type('Pa$$w0rd1234')
+        cy.get('button[type="submit"]').click({ force: true })
         cy.get('input[class="update-comment"]').first().should('have.value', 'updated comment')
     })
 
