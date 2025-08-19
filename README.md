@@ -26,7 +26,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
       - [CommentController Tests](#commentcontroller-tests)
       - [UserController Tests](#usercontroller-tests)
       - [RecoveryController Tests](#recoverycontroller-tests)
-    - [**End-to-End Testing with Cypress**](#end-to-end-testing-with-cypress)
+    - [**End-to-End Testing with Playwright**](#end-to-end-testing-with-playwright)
       - [How E2E Tests Work](#how-e2e-tests-work)
       - [Pipeline Integration](#pipeline-integration)
 
@@ -150,18 +150,18 @@ Automated backend tests ensure all controllers behave as expected.
 - `SendRecoveryCode(request)` returns `Ok` on valid input
 - Returns `BadRequest` when email or code is missing
 
-### **End-to-End Testing with Cypress**
-This project uses **Cypress** to run automated browser-based E2E tests that verify the entire user flow — from account creation to post and comment management, and account deletion.
+### **End-to-End Testing with Playwright**
+This project uses **Playwright** to run automated browser-based E2E tests that verify the entire user flow — from account creation to post and comment management, and account deletion.
 
 #### How E2E Tests Work
-- Cypress opens a real browser and interacts with the frontend exactly as a user would.
+- Playwright opens a real browser and interacts with the frontend exactly as a user would.
 - The tests simulate:
   1. User creation
   2. Password reset via MailHog
   3. Post creation, update, and deletion
   4. Comment creation, update, and deletion
   5. Account deletion
-- For password reset, Cypress fetches the recovery code directly from the **MailHog API**.
+- For password reset, Playwright fetches the recovery code directly from the **MailHog API**.
 - Additional tests verify:
   - Cannot access `/social` page without login
   - Login fails with invalid credentials
@@ -169,9 +169,9 @@ This project uses **Cypress** to run automated browser-based E2E tests that veri
   - Empty comment cannot be added or updated
 
 #### Pipeline Integration
-In the GitLab pipeline, Cypress tests run **during the deploy stage** on the `staging` branch:
+In the GitLab pipeline, Playwright tests run **during the deploy stage** on the `staging` branch:
 1. Rebuild all Docker services
-2. Install Cypress dependencies in the frontend container
+2. Install Playwright dependencies in the frontend container
 3. Run:
    ```bash
-   npx cypress run --spec "cypress/e2e/e2e_testing_instagram-like.cy.ts" --headed --browser chrome
+   npx playwright test

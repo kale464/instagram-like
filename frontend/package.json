@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/",
+    "tgignore": "node C:\\Users\\Kalea\\Desktop\\instagram-like\\frontend\\node_modules\\@aichemy\\testgold-cypress-plugin\\src\\tgIgnoreScript.js"
   },
   "dependencies": {
     "rollup": "^4.46.2",
@@ -20,11 +21,11 @@
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.54.2",
     "@tsconfig/node22": "^22.0.2",
     "@types/node": "^22.16.5",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vue/tsconfig": "^0.7.0",
-    "cypress": "^14.5.4",
     "npm-run-all2": "^8.0.4",
     "prettier": "3.6.2",
     "typescript": "~5.8.0",
