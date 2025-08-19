@@ -29,8 +29,8 @@ deploy:
       docker compose up -d --build
       cd frontend
       npm ci
-      npx cypress install
-      npx cypress run --spec "cypress/e2e/e2e_testing_instagram-like.cy.ts" --headed --browser chrome
+      npx playwright install chromium
+      npx playwright test
       if ($LASTEXITCODE -ne 0) {
         Write-Host "Tests failed"
         $testsPassed = $false
