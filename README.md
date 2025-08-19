@@ -168,6 +168,13 @@ This project uses **Playwright** to run automated browser-based E2E tests that v
   - Duplicate user/email creation fails
   - Empty comment cannot be added or updated
 
+**Important :**
+
+If you want to record a test and generate code based on the actions you do run :
+  ```bash
+  npx playwright codegen https://link-you-want-to-test.com
+  ```
+
 #### Pipeline Integration
 In the GitLab pipeline, Playwright tests run **during the deploy stage** on the `staging` branch:
 1. Rebuild all Docker services
