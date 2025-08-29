@@ -2,6 +2,8 @@
     import { ref, watch } from 'vue'
     import { useRoute } from 'vue-router'
 
+    const API_URL = window.location.hostname == "localhost" ? "http://localhost:5000" : import.meta.env.VITE_API_URL
+
     const wrongCredentials = ref(false)
     const email = ref('')
     const password = ref('')
@@ -28,7 +30,7 @@
     async function fetchUsers() {
         loading.value = true
         try {
-            const response = await fetch(`http://localhost:5000/user`)
+            const response = await fetch(`${API_URL}/user`)
             if (!response.ok) throw new Error('Network response was not ok')
             users.value = await response.json()
         } catch (err) {

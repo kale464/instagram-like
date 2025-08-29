@@ -1,6 +1,8 @@
 <script setup lang="ts">
     import { inject, ref, watch } from 'vue'
     import { useRouter, useRoute } from 'vue-router'
+
+    const API_URL = window.location.hostname == "localhost" ? "http://localhost:5000" : import.meta.env.VITE_API_URL
     
     const loggedIn = inject('loggedIn') as any
     const currentUser = ref(JSON.parse(localStorage.getItem('user') || 'null'))
@@ -67,12 +69,12 @@
         }
         try {
             for (const commentId of commentsIdToDelete) {
-                await fetch(`http://localhost:5000/comment/${commentId}`, { method: 'DELETE' })
+                await fetch(`${API_URL}/comment/${commentId}`, { method: 'DELETE' })
             }
             for (const post of postsToDelete) {
-                await fetch(`http://localhost:5000/post/${post.id}`, { method: 'DELETE' })
+                await fetch(`${API_URL}/post/${post.id}`, { method: 'DELETE' })
             }
-            const response = await fetch(`http://localhost:5000/user/${userId}`, { method: 'DELETE' })
+            const response = await fetch(`${API_URL}/user/${userId}`, { method: 'DELETE' })
             if (!response.ok) throw new Error('Failed to delete user')
             await fetchUsers()
             await fetchPosts()
@@ -87,7 +89,7 @@
     async function fetchUsers() {
         loading.value = true
         try {
-            const response = await fetch(`http://localhost:5000/user`)
+            const response = await fetch(`${API_URL}/user`)
             if (!response.ok) throw new Error('Network response was not ok')
             users.value = await response.json()
         } catch (err) {
@@ -100,7 +102,7 @@
     async function fetchPosts() {
         loading.value = true
         try {
-            const response = await fetch(`http://localhost:5000/post`)
+            const response = await fetch(`${API_URL}/post`)
             if (!response.ok) throw new Error('Network response was not ok')
             posts.value = await response.json()
         } catch (err) {
@@ -113,7 +115,7 @@
     async function fetchComments() {
         loading.value = true
         try {
-            const response = await fetch(`http://localhost:5000/comment`)
+            const response = await fetch(`${API_URL}/comment`)
             if (!response.ok) throw new Error('Network response was not ok')
             comments.value = await response.json()
         } catch (err) {

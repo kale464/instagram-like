@@ -2,3 +2,4 @@
 /frontend/.vscode
 .gitattributes
 /backend/.idea
+.env

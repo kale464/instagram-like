@@ -2,6 +2,8 @@
     import { ref, watch } from 'vue'
     import { useRoute, useRouter } from 'vue-router'
 
+    const API_URL = window.location.hostname == "localhost" ? "http://localhost:5000" : import.meta.env.VITE_API_URL
+
     const router = useRouter()
     const existingAccount = ref(false)
     const username = ref('')
@@ -42,7 +44,7 @@
 
     async function createUser(username: string, email: string, password: string) {
         try {
-            const response = await fetch('http://localhost:5000/user', {
+            const response = await fetch(`${API_URL}/user`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, email, password }),
@@ -62,7 +64,7 @@
     async function fetchUsers() {
         loading.value = true
         try {
-            const response = await fetch(`http://localhost:5000/user`)
+            const response = await fetch(`${API_URL}/user`)
             if (!response.ok) throw new Error('Network response was not ok')
             users.value = await response.json()
         } catch (err) {

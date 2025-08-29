@@ -12,8 +12,14 @@ services:
       - /app/node_modules
     environment:
       NODE_ENV: "development"
+      VITE_API_URL: "http://backend:5000"
     depends_on:
       - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   backend:
     build:
@@ -24,7 +30,6 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: "http://+:5000"
-      ASPNETCORE_HTTPS_PORT: 5001
 
   db:
     image: mcr.microsoft.com/mssql/server:2019-latest
@@ -35,12 +40,26 @@ services:
       - "1433:1433"
     volumes:
       - sqlserver_data:/var/opt/mssql
-  
+
   mailhog:
     image: mailhog/mailhog
     ports:
       - "1025:1025"
       - "8025:8025"
+
+  e2e:
+    build:
+      context: .
+      dockerfile: ./e2e/Dockerfile
+    depends_on:
+      frontend:
+        condition: service_healthy
+    environment:
+      BASE_URL: "http://frontend:5173"
+      OPENAI_API_KEY: "${OPENAI_API_KEY}"
+    volumes:
+      - ./e2e/scripts:/app/scripts
+      - ./e2e/tests:/app/tests
 
 volumes:
   sqlserver_data:

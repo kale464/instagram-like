@@ -1,6 +1,8 @@
 <script setup lang="ts">
     import { ref } from 'vue'
 
+    const API_URL = window.location.hostname == "localhost" ? "http://localhost:5000" : import.meta.env.VITE_API_URL
+
     const email = ref('')
     const recoveryCode = ref('')
     const newPassword = ref('')
@@ -18,7 +20,7 @@
 
     async function fetchUsers() {
         try {
-            const response = await fetch('http://localhost:5000/user')
+            const response = await fetch(`${API_URL}/user`)
             if (!response.ok) throw new Error('Failed to fetch users')
             users.value = await response.json()
         } catch (err) {
@@ -36,7 +38,7 @@
         const user = users.value.find(u => u.email === email.value)
         if (user) {
             sentCode.value = generateCode()
-            await fetch('http://localhost:5000/recovery', {
+            await fetch(`${API_URL}/recovery`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email.value, code: sentCode.value })
@@ -64,7 +66,7 @@
         if (user) {
             const updatedUser = { ...user, password: newPassword.value }
             try {
-                await fetch(`http://localhost:5000/user/${user.id}`, {
+                await fetch(`${API_URL}/user/${user.id}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(updatedUser),

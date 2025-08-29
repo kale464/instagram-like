@@ -2,6 +2,8 @@
     import { ref, watch } from 'vue'
     import { useRoute } from 'vue-router'
 
+    const API_URL = window.location.hostname == "localhost" ? "http://localhost:5000" : import.meta.env.VITE_API_URL
+
     const storedUser = localStorage.getItem('user')
     const currentUser = storedUser ? JSON.parse(storedUser) : null
     const currentUserId = currentUser?.id ?? null
@@ -72,7 +74,7 @@
     async function fetchUsers() {
         loading.value = true
         try {
-            const response = await fetch(`http://localhost:5000/user`)
+            const response = await fetch(`${API_URL}/user`)
             if (!response.ok) throw new Error('Network response was not ok')
             users.value = await response.json()
         } catch (err) {
@@ -85,7 +87,7 @@
     async function fetchPosts() {
         loading.value = true
         try {
-            const response = await fetch(`http://localhost:5000/post`)
+            const response = await fetch(`${API_URL}/post`)
             if (!response.ok) throw new Error('Network response was not ok')
             const allPosts = await response.json()
             posts.value = allPosts.sort((a: any, b: any) => {
@@ -105,7 +107,7 @@
     async function fetchComments() {
         loading.value = true
         try {
-            const response = await fetch(`http://localhost:5000/comment`)
+            const response = await fetch(`${API_URL}/comment`)
             if (!response.ok) throw new Error('Network response was not ok')
             comments.value = await response.json();
             comments.value.forEach(comment => {
@@ -122,7 +124,7 @@
 
     async function createPost(date: string, description: string, imageUrls: string[]) {
         try {
-            const response = await fetch('http://localhost:5000/post', {
+            const response = await fetch(`${API_URL}/post`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -147,7 +149,7 @@
         const content = commentInputs.value[postId]?.trim()
         if (!content) return
         try {
-            const response = await fetch('http://localhost:5000/comment', {
+            const response = await fetch(`${API_URL}/comment`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ content, userId: currentUserId, postId }),
@@ -165,7 +167,7 @@
 
     async function deleteComment(commentId: number) {
         try {
-            const response = await fetch(`http://localhost:5000/comment/${commentId}`, { method: 'DELETE' })
+            const response = await fetch(`${API_URL}/comment/${commentId}`, { method: 'DELETE' })
             if (!response.ok) {
                 throw new Error('Failed to delete comment')
             }
@@ -182,9 +184,9 @@
         try {
             const relatedComments = comments.value.filter(comment => comment.postId === postId)
             for (const comment of relatedComments) {
-                await fetch(`http://localhost:5000/comment/${comment.id}`, { method: 'DELETE' })
+                await fetch(`${API_URL}/comment/${comment.id}`, { method: 'DELETE' })
             }
-            const response = await fetch(`http://localhost:5000/post/${postId}`, { method: 'DELETE' })
+            const response = await fetch(`${API_URL}/post/${postId}`, { method: 'DELETE' })
             if (!response.ok) {
                 throw new Error('Failed to delete post')
             }
@@ -203,7 +205,7 @@
         const imageUrls = newPostImageUrls.value.map(url => url.trim()).filter(url => url.length > 0)
         if (!description) return
         try {
-            const response = await fetch(`http://localhost:5000/post/${postToUpdate.value}`, {
+            const response = await fetch(`${API_URL}/post/${postToUpdate.value}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: postToUpdate.value, date, description, userId: currentUserId, imageUrls })
@@ -232,7 +234,7 @@
 
     function updateComment(commentId: number, content: string, postId: number) {
         if (!content.trim()) return
-        fetch(`http://localhost:5000/comment/${commentId}`, {
+        fetch(`${API_URL}/comment/${commentId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: commentId, content: content, userId: currentUserId, postId: postId }),
