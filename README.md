@@ -14,6 +14,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
     - [**Frontend**](#frontend)
     - [**Database**](#database)
     - [**MailHog**](#mailhog)
+    - [**E2E Testing**](#e2e-testing)
   - [Features](#features)
     - [**Deployment**](#deployment-1)
     - [**Backend**](#backend-1)
@@ -28,7 +29,6 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
       - [RecoveryController Tests](#recoverycontroller-tests)
     - [**End-to-End Testing with Playwright**](#end-to-end-testing-with-playwright)
       - [How E2E Tests Work](#how-e2e-tests-work)
-      - [Pipeline Integration](#pipeline-integration)
 
 ---
 
@@ -71,6 +71,14 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - Used for **password reset feature**:
   - Backend sends password reset email to MailHog SMTP
   - Check the MailHog web UI to read the reset code
+
+### **E2E Testing**
+- **Playwright** runs full end-to-end tests
+- A dedicated **`e2e` container** is included in `docker-compose.yml`
+- This container:
+  1. Uses the **OpenAI API key** (from environment variables) to generate Playwright tests automatically  
+  2. Executes those tests inside a real browser environment
+- Ensures real-world flows like signup, login, posting, commenting, and password reset work properly across the stack
 
 ---
 
@@ -115,6 +123,7 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
   2. Frontend SPA (Vue 3)
   3. SQL Server 2019
   4. MailHog SMTP & Web UI
+  5. **E2E container** (Playwright tests auto-generated & executed)
 - Migrations auto-apply so DB is ready on first start
 - Automated tests are run **before** the backend publishes —  
   if they fail, the build stops.
@@ -123,13 +132,14 @@ Built with **.NET 8**, **Vue 3 + TypeScript**, and deployed in **Docker** with a
 - **GitLab CI/CD** pipeline with two stages:
   1. **Test** – Builds the backend Docker image and runs automated tests inside the container.  
      If tests fail, the pipeline stops immediately.
-  2. **Deploy** – Uses a local GitLab runner (tag: `local`) to pull the latest code, rebuild all services, and restart the application stack using `docker compose`.
+  2. **Deploy** – Uses a local GitLab runner (tag: `local`) to pull the latest code, rebuild all services, and restart the application stack using `docker compose`.  
+     During this stage, the **`e2e` container runs Playwright tests** to validate the entire system.
 
 ### **Backend Testing**
 Automated backend tests ensure all controllers behave as expected.
 
 #### PostController Tests
-- CRUD operations for posts (not included here, but run in pipeline)
+- CRUD operations for posts
 - Stops deployment if any test fails
 
 #### CommentController Tests
@@ -151,34 +161,21 @@ Automated backend tests ensure all controllers behave as expected.
 - Returns `BadRequest` when email or code is missing
 
 ### **End-to-End Testing with Playwright**
-This project uses **Playwright** to run automated browser-based E2E tests that verify the entire user flow — from account creation to post and comment management, and account deletion.
+This project uses **Playwright** for automated browser-based E2E testing.
 
 #### How E2E Tests Work
-- Playwright opens a real browser and interacts with the frontend exactly as a user would.
-- The tests simulate:
-  1. User creation
+- Playwright runs inside a dedicated **`e2e` container**
+- Tests are **generated dynamically** using your **OpenAI API key**
+- Simulated user flows include:
+  1. Account creation
   2. Password reset via MailHog
-  3. Post creation, update, and deletion
-  4. Comment creation, update, and deletion
-  5. Account deletion
-- For password reset, Playwright fetches the recovery code directly from the **MailHog API**.
-- Additional tests verify:
-  - Cannot access `/social` page without login
-  - Login fails with invalid credentials
-  - Duplicate user/email creation fails
-  - Empty comment cannot be added or updated
+  3. Login / logout
+  4. Post creation, update, and deletion
+  5. Comment creation, update, and deletion
+  6. Account deletion
+- For password reset, Playwright fetches the recovery code directly from the **MailHog API**
 
-**Important :**
-
-If you want to record a test and generate code based on the actions you do run :
-  ```bash
-  npx playwright codegen https://link-you-want-to-test.com
-  ```
-
-#### Pipeline Integration
-In the GitLab pipeline, Playwright tests run **during the deploy stage** on the `staging` branch:
-1. Rebuild all Docker services
-2. Install Playwright dependencies in the frontend container
-3. Run:
-   ```bash
-   npx playwright test
+**Tip:**  
+To record and generate Playwright test code manually:
+```bash
+npx playwright codegen http://localhost:5173
