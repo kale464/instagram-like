@@ -50,7 +50,7 @@ Fonctionnalités à couvrir :
     - ajouter une deuxième image via “Add image”.
     - soumettre avec le bouton “Create”.
   - Mise à jour d'un post : filtrer le post exact via \`locator('div.post').filter({ hasText: 'Texte du post' }).first()\`, bouton “Update Post”, modifier “Description”, supprimer une image via \`button.remove-image\`, soumettre “Update”.
-  - Création de commentaire : remplire le premier getByRole('textbox', { name: 'Add a comment...' }), validation par Enter. Le commentaire apparaît dans \`input.update-comment\` donc regarde s'il a la valeur attendue.
+  - Création de commentaire : tu dois absolument remplire le premier getByRole('textbox', { name: 'Add a comment...' }) pas d'une autre manière, validation par Enter. Le commentaire apparaît dans \`input.update-comment\` donc regarde s'il a la valeur attendue.
   - Mise à jour de commentaire : éditer le premier \`input.update-comment\`, Enter → valeur mise à jour.
   - Suppression de commentaire : le premier bouton \`button.delete-comment\`, ce test doit fait après les cas négatifs comme cela le cas négatif d'update peut fonctionner correctement, il n'y aura plus aucun commentaire donc il faut contrôler que le post ne contienne plus le text du commentaire modifié.
   - Cas négatifs : ne pas créer/modifier post/commentaire (ne fait pas l'erreur d'avoir supprimé un élément et vouloir l'update) vide (filtrer par post exact, recharger si besoin, s'authentifier de nouveau, et vérifier qu'aucun changement n'a eu lieu).
@@ -95,8 +95,8 @@ Règles strictes :
 - Ne mets jamais ta réponse dans une balise de code.
 - Si tu fais un page.reload sur /social tu es redirigé vers /login et tu dois te login à nouveau.
 - Les cas négatifs doivent être des tests à part entière pas des morceaux de codes dans des tests  dont ils n'ont rien à faire dedans.
-- N'utilise pas de .filter, les .first font largement l'affaire.
-- N'utilise pas de toHaveCount.
+- Important: N'utilise pas de .filter, les .first font largement l'affaire.
+- Important: N'utilise pas de toHaveCount.
 
 Routes existantes :
 - /login
