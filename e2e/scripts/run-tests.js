@@ -49,11 +49,12 @@ Fonctionnalités à couvrir :
     - placeholders “Description” et “Image URL (optional)”.
     - ajouter une deuxième image via “Add image”.
     - soumettre avec le bouton “Create”.
+    - Ne testes pas si le post contient des images mais plutôt testes s'il a la bonne description.
   - Mise à jour d'un post : filtrer le post exact via \`locator('div.post').filter({ hasText: 'Texte du post' }).first()\`, bouton “Update Post”, modifier “Description”, supprimer une image via \`button.remove-image\`, soumettre “Update”.
   - Création de commentaire : tu dois absolument remplire le premier getByRole('textbox', { name: 'Add a comment...' }) pas d'une autre manière, validation par Enter. Le commentaire apparaît dans \`input.update-comment\` donc regarde s'il a la valeur attendue.
   - Mise à jour de commentaire : éditer le premier \`input.update-comment\`, Enter → valeur mise à jour.
   - Suppression de commentaire : le premier bouton \`button.delete-comment\`, ce test doit fait après les cas négatifs comme cela le cas négatif d'update peut fonctionner correctement, il n'y aura plus aucun commentaire donc il faut contrôler que le post ne contienne plus le text du commentaire modifié.
-  - Cas négatifs : ne pas créer/modifier post/commentaire (ne fait pas l'erreur d'avoir supprimé un élément et vouloir l'update) vide (filtrer par post exact, recharger si besoin, s'authentifier de nouveau, et vérifier qu'aucun changement n'a eu lieu).
+  - Cas négatifs : ne pas créer/modifier post/commentaire (ne fait pas l'erreur d'avoir supprimé un élément et vouloir l'update) vide (filtrer par post exact, recharger si besoin, s'authentifier de nouveau, et vérifier qu'aucun changement n'a eu lieu). Si tu fais des créations/modifications de description de post en cas négatifs, appuie sur le bouton de cancel pour afficher la page /social correctement. Pour les tests de mettre des valeurs vides, après avoir fait la modification reload la page et reconnecte toi puis ensuite seulement teste les valeurs.
   - Suppression d'un post : filtrer le post exact, bouton “Delete Post”, confirmer via \`button.delete-btn\`.
 
 - Fin de suite : suppression de l'utilisateur de test depuis l'UI (bouton “Delete Account” → “Delete” exact).
