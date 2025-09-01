@@ -22,7 +22,6 @@ deploy:
   script:
     - git config --global --add safe.directory 'C:/Users/Kalea/Desktop/instagram-like'
     - cd "C:/Users/Kalea/Desktop/instagram-like"
-    - git pull
     - docker compose down
     - |
       $testsPassed = $true
