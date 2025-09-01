@@ -3,3 +3,4 @@
 .gitattributes
 /backend/.idea
 .env
+test-results/
