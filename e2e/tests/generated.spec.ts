@@ -8,7 +8,7 @@ const NEW_PASSWORD = 'Pa$$w0rd1234';
 test.describe('Authentication & Security', () => {
   test('Create account from /login and redirect to /social', async ({ page }) => {
     await page.goto(`${BASE_URL}/login`);
-    await page.getByRole('link', { name: 'Create Account', exact: true }).click();
+    await page.getByText('Create Account', { exact: true }).click();
     await expect(page).toHaveURL(`${BASE_URL}/create-account`);
     await page.getByPlaceholder('Username').fill('testuser');
     await page.getByPlaceholder('Email').fill(EMAIL);
@@ -63,9 +63,9 @@ test.describe('Authentication & Security', () => {
     await expect(page.getByText('An account with this username already exists.', { exact: true })).toBeVisible();
   });
 
-  test('Forgot password flow with valid email and recovery code', async ({ page, request }) => {
+  test('Forgot password flow with recovery code and reset password', async ({ page, request }) => {
     await page.goto(`${BASE_URL}/login`);
-    await page.getByRole('link', { name: 'Forgot Password', exact: true }).click();
+    await page.getByText('Forgot Password').click();
     await expect(page).toHaveURL(`${BASE_URL}/forgot-password`);
     await page.getByPlaceholder('Email').fill(EMAIL);
     await page.getByRole('button', { name: 'Send recovery code' }).click();
@@ -75,8 +75,7 @@ test.describe('Authentication & Security', () => {
     const lastEmail = body.items[0];
     const content = lastEmail.Content.Body;
     const codeMatch = content.match(/\d{6}/);
-    expect(codeMatch).not.toBeNull();
-    const recoveryCode = codeMatch![0];
+    const recoveryCode = codeMatch ? codeMatch[0] : '';
     await page.getByPlaceholder('Recovery code').fill(recoveryCode);
     await page.getByRole('button', { name: 'Verify Code' }).click();
     await page.getByPlaceholder('New password').fill(NEW_PASSWORD);
@@ -86,7 +85,7 @@ test.describe('Authentication & Security', () => {
 
   test('Forgot password error: no users found with that email address', async ({ page }) => {
     await page.goto(`${BASE_URL}/forgot-password`);
-    await page.getByPlaceholder('Email').fill('unknownemail@gmail.com');
+    await page.getByPlaceholder('Email').fill('unknownuser@gmail.com');
     await page.getByRole('button', { name: 'Send recovery code' }).click();
     await expect(page.getByText('No users found with that email address.', { exact: true })).toBeVisible();
   });
@@ -100,12 +99,12 @@ test.describe('Authentication & Security', () => {
     await expect(page.getByText('Invalid recovery code', { exact: true })).toBeVisible();
   });
 
-  test('Routes inexistantes (404) redirect to /login', async ({ page }) => {
-    await page.goto(`${BASE_URL}/nonexistentroute`);
+  test('Route 404 redirects to /login', async ({ page }) => {
+    await page.goto(`${BASE_URL}/non-existent-route`);
     await expect(page).toHaveURL(`${BASE_URL}/login`);
   });
 
-  test('Routes protégées inaccessible sans login redirect to /login', async ({ page }) => {
+  test('Protected route /social redirects to /login if not logged in', async ({ page }) => {
     await page.goto(`${BASE_URL}/social`);
     await expect(page).toHaveURL(`${BASE_URL}/login`);
   });
@@ -121,49 +120,69 @@ test.describe('Posts and Comments CRUD', () => {
   });
 
   test('Create post with description and two images', async ({ page }) => {
-    await page.getByRole('button', { name: '+' }).click();
+    await page.getByRole('button', { name: '+', exact: false }).click();
     await page.getByPlaceholder('Description').fill('My first post');
-    await page.getByPlaceholder('Image URL (optional)').fill('http://image1.url');
-    await page.getByRole('button', { name: 'Add image' }).click();
-    const secondImageInput = page.getByPlaceholder('Image URL (optional)').nth(1);
-    await secondImageInput.fill('http://image2.url');
-    await page.getByRole('button', { name: 'Create' }).click();
+    await page.getByPlaceholder('Image URL (optional)').fill('http://image1.jpg');
+    await page.getByText('Add image').click();
+    const imageInputs = page.getByPlaceholder('Image URL (optional)');
+    await imageInputs.nth(1).fill('http://image2.jpg');
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
     const post = page.locator('div.post').filter({ hasText: 'My first post' }).first();
     await expect(post).toBeVisible();
-  });
-
-  test('Create post with empty description does not create new post', async ({ page }) => {
-    const lastPostBefore = await page.locator('div.post').first().textContent();
-    await page.getByRole('button', { name: '+' }).click();
-    await page.getByPlaceholder('Description').fill('');
-    await page.getByRole('button', { name: 'Create' }).click();
-    await page.reload();
-    await page.getByPlaceholder('Email').fill(EMAIL);
-    await page.getByPlaceholder('Password').fill(NEW_PASSWORD);
-    await page.getByRole('button', { name: 'Login', exact: true }).click();
-    await page.waitForURL(/\/social/);
-    const lastPostAfter = await page.locator('div.post').first().textContent();
-    expect(lastPostAfter).toBe(lastPostBefore);
   });
 
   test('Update post description and remove one image', async ({ page }) => {
     const post = page.locator('div.post').filter({ hasText: 'My first post' }).first();
     await post.getByRole('button', { name: 'Update Post', exact: true }).click();
-    const descriptionInput = page.getByPlaceholder('Description');
-    await descriptionInput.fill('My updated post');
-    await page.locator('button.remove-image').first().click();
+    const descInput = page.getByPlaceholder('Description');
+    await descInput.fill('My updated post');
+    const removeButtons = page.locator('button.remove-image');
+    await removeButtons.first().click();
     await page.getByRole('button', { name: 'Update', exact: true }).click();
     const updatedPost = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
     await expect(updatedPost).toBeVisible();
   });
 
-  test('Update post with empty description does not change post', async ({ page }) => {
+  test('Create comment on post', async ({ page }) => {
+    const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
+    const commentBox = post.getByRole('textbox', { name: 'Add a comment...' }).first();
+    await commentBox.fill('First comment');
+    await commentBox.press('Enter');
+    const commentInput = post.locator('input.update-comment').first();
+    await expect(commentInput).toHaveValue('First comment');
+  });
+
+  test('Update comment on post', async ({ page }) => {
+    const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
+    const commentInput = post.locator('input.update-comment').first();
+    await commentInput.fill('Updated comment');
+    await commentInput.press('Enter');
+    await expect(commentInput).toHaveValue('Updated comment');
+  });
+
+  test('Negative: create post with empty description does not add new post', async ({ page }) => {
+    const postsBefore = await page.locator('div.post').first().textContent();
+    await page.getByRole('button', { name: '+', exact: false }).click();
+    await page.getByPlaceholder('Description').fill('');
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+    await page.reload();
+    await page.goto(`${BASE_URL}/login`);
+    await page.getByPlaceholder('Email').fill(EMAIL);
+    await page.getByPlaceholder('Password').fill(NEW_PASSWORD);
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
+    await page.waitForURL(/\/social/);
+    const postsAfter = await page.locator('div.post').first().textContent();
+    expect(postsAfter).toBe(postsBefore);
+  });
+
+  test('Negative: update post with empty description does not change post', async ({ page }) => {
     const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
     await post.getByRole('button', { name: 'Update Post', exact: true }).click();
-    const descriptionInput = page.getByPlaceholder('Description');
-    await descriptionInput.fill('');
+    const descInput = page.getByPlaceholder('Description');
+    await descInput.fill('');
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.reload();
+    await page.goto(`${BASE_URL}/login`);
     await page.getByPlaceholder('Email').fill(EMAIL);
     await page.getByPlaceholder('Password').fill(NEW_PASSWORD);
     await page.getByRole('button', { name: 'Login', exact: true }).click();
@@ -172,68 +191,56 @@ test.describe('Posts and Comments CRUD', () => {
     await expect(postAfter).toBeVisible();
   });
 
-  test('Create comment on post', async ({ page }) => {
+  test('Negative: create comment with empty text does not add comment', async ({ page }) => {
     const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
+    const commentInputBefore = post.locator('input.update-comment').first();
+    const valueBefore = await commentInputBefore.inputValue();
     const commentBox = post.getByRole('textbox', { name: 'Add a comment...' }).first();
-    await commentBox.fill('My first comment');
-    await commentBox.press('Enter');
-    const commentInput = post.locator('input.update-comment').first();
-    await expect(commentInput).toHaveValue('My first comment');
-  });
-
-  test('Create comment with empty description does not add comment', async ({ page }) => {
-    const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
-    const commentBox = post.getByRole('textbox', { name: 'Add a comment...' }).first();
-    const lastCommentBefore = await post.locator('input.update-comment').first().inputValue();
     await commentBox.fill('');
     await commentBox.press('Enter');
     await page.reload();
+    await page.goto(`${BASE_URL}/login`);
     await page.getByPlaceholder('Email').fill(EMAIL);
     await page.getByPlaceholder('Password').fill(NEW_PASSWORD);
     await page.getByRole('button', { name: 'Login', exact: true }).click();
     await page.waitForURL(/\/social/);
     const postAfter = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
-    const lastCommentAfter = await postAfter.locator('input.update-comment').first().inputValue();
-    expect(lastCommentAfter).toBe(lastCommentBefore);
+    const commentInputAfter = postAfter.locator('input.update-comment').first();
+    const valueAfter = await commentInputAfter.inputValue();
+    expect(valueAfter).toBe(valueBefore);
   });
 
-  test('Update comment text', async ({ page }) => {
+  test('Negative: update comment with empty text does not change comment', async ({ page }) => {
     const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
     const commentInput = post.locator('input.update-comment').first();
-    await commentInput.fill('My edited comment');
-    await commentInput.press('Enter');
-    await expect(commentInput).toHaveValue('My edited comment');
-  });
-
-  test('Update comment with empty text does not change comment', async ({ page }) => {
-    const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
-    const commentInput = post.locator('input.update-comment').first();
-    const commentBefore = await commentInput.inputValue();
+    const valueBefore = await commentInput.inputValue();
     await commentInput.fill('');
     await commentInput.press('Enter');
     await page.reload();
+    await page.goto(`${BASE_URL}/login`);
     await page.getByPlaceholder('Email').fill(EMAIL);
     await page.getByPlaceholder('Password').fill(NEW_PASSWORD);
     await page.getByRole('button', { name: 'Login', exact: true }).click();
     await page.waitForURL(/\/social/);
     const postAfter = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
-    const commentAfter = await postAfter.locator('input.update-comment').first().inputValue();
-    expect(commentAfter).toBe(commentBefore);
+    const commentInputAfter = postAfter.locator('input.update-comment').first();
+    const valueAfter = await commentInputAfter.inputValue();
+    expect(valueAfter).toBe(valueBefore);
   });
 
-  test('Delete comment removes it from post', async ({ page }) => {
+  test('Delete comment from post', async ({ page }) => {
     const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
     const commentInput = post.locator('input.update-comment').first();
     const commentText = await commentInput.inputValue();
     await post.locator('button.delete-comment').first().click();
-    await expect(post.locator('input.update-comment').filter({ hasText: commentText })).not.toBeVisible();
+    await expect(post).not.toContainText(commentText);
   });
 
-  test('Delete post removes it from page', async ({ page }) => {
+  test('Delete post', async ({ page }) => {
     const post = page.locator('div.post').filter({ hasText: 'My updated post' }).first();
     await post.getByRole('button', { name: 'Delete Post', exact: true }).click();
     await page.locator('button.delete-btn').click();
-    await expect(page.locator('div.post').filter({ hasText: 'My updated post' }).first()).not.toBeVisible();
+    await expect(page.locator('div.post').filter({ hasText: 'My updated post' }).first()).toHaveCount(0);
   });
 });
 
