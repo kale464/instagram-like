@@ -4,3 +4,5 @@
 /backend/.idea
 .env
 test-results/
+obj/
+bin/
