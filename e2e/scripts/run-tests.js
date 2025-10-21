@@ -54,7 +54,7 @@ Fonctionnalités à couvrir :
   - Création de commentaire : tu dois absolument remplire le premier getByRole('textbox', { name: 'Add a comment...' }) pas d'une autre manière, validation par Enter. Le commentaire apparaît dans \`input.update-comment\` donc regarde s'il a la valeur attendue.
   - Mise à jour de commentaire : éditer le premier \`input.update-comment\`, Enter → valeur mise à jour.
   - Suppression de commentaire : le premier bouton \`button.delete-comment\`, ce test doit fait après les cas négatifs comme cela le cas négatif d'update peut fonctionner correctement, il n'y aura plus aucun commentaire donc il faut contrôler que le post ne contienne plus le text du commentaire modifié.
-  - Cas négatifs : ne pas créer/modifier post/commentaire (ne fait pas l'erreur d'avoir supprimé un élément et vouloir l'update) vide (filtrer par post exact, recharger si besoin, s'authentifier de nouveau, et vérifier qu'aucun changement n'a eu lieu). Si tu fais des créations/modifications de description de post en cas négatifs, appuie sur le bouton de cancel pour afficher la page /social correctement. Pour les tests de mettre des valeurs vides, après avoir fait la modification reload la page et reconnecte toi puis ensuite seulement teste les valeurs.
+  - Cas négatifs : ne pas créer/modifier post/commentaire (fait bien les tests dans un ordre logique car si tu appelle un élément que tu as supprimé auparavant ça va échouer le test) vide (filtrer par post exact, recharger si besoin, s'authentifier de nouveau, et vérifier qu'aucun changement n'a eu lieu). Si tu fais des créations/modifications de description de post en cas négatifs, appuie sur le bouton de cancel pour afficher la page /social correctement. Pour les tests de mettre des valeurs vides, après avoir fait la modification reload la page et reconnecte toi puis ensuite seulement teste les valeurs.
   - Suppression d'un post : filtrer le post exact, bouton “Delete Post”, confirmer via \`button.delete-btn\`.
 
 - Fin de suite : suppression de l'utilisateur de test depuis l'UI (bouton “Delete Account” → “Delete” exact).
@@ -72,7 +72,7 @@ Règles strictes :
 - Générer uniquement du **TypeScript valide**.
 - Le code doit être un fichier complet qui commence obligatoirement par :
   import { test, expect } from '@playwright/test';
-- Aucun texte explicatif, aucun commentaire hors code.
+- Aucun texte explicatif, aucun commentaire hors code. Par contre tu es obligé de commenter le code Playwright pour expliquer ce que tu fais.
 - Ne jamais utiliser de variables non définies (pas de USERNAME).
 - Sélecteurs autorisés par défaut : uniquement
   - getByText
@@ -138,6 +138,48 @@ Rappel :
   fs.writeFileSync(generatedTestFile, testCode, 'utf-8');
 }
 
+async function judgeTestResultsWithGPT(testOutput) {
+  console.log('Judging test results with GPT...');
+
+  const judgePrompt = `
+Tu es un juge technique. Voici la sortie complète des tests Playwright.
+Analyse :
+1. Donne un résumé global de la qualité des tests (succès, échecs, cohérence).
+2. Décris les causes probables des échecs si elles sont visibles.
+3. Vérifie si les tests respectent les règles données dans le prompt initial (sélecteurs autorisés, flux logique, etc.).
+4. Donne une note sur 10 de la qualité globale des tests générés.
+
+Sortie attendue :
+- "Résumé global"
+- "Analyse des erreurs"
+- "Respect des règles"
+- "Note finale"
+`;
+
+  const response = await axios.post(
+    OPENAI_URL,
+    {
+      model: MODEL,
+      messages: [
+        { role: 'system', content: 'Tu es un assistant expert en automatisation de tests.' },
+        { role: 'user', content: judgePrompt },
+        { role: 'user', content: testOutput },
+      ],
+      temperature: 0.3,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+    }
+  );
+
+  console.log('\n\n===== GPT JUDGE REPORT =====\n');
+  console.log(response.data.choices[0].message.content);
+  console.log('\n=============================\n');
+}
+
 async function waitForFrontend(maxRetries = 5, delay = 3000) {
   console.log('Waiting for frontend...');
 
@@ -175,9 +217,13 @@ async function main() {
   try {
     await generateTestsWithGPT();
     await waitForFrontend();
-    await runPlaywright();
+    const testOutput = await runPlaywright();
+    await judgeTestResultsWithGPT(testOutput);
   } catch (err) {
     console.error('Error during test execution :', err.message);
+    if (err.message.includes('Playwright failed')) {
+      await judgeTestResultsWithGPT(err.message);
+    }
     process.exit(1);
   }
 }
